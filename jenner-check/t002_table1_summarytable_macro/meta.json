@@ -1,0 +1,7 @@
+{
+  "bundle": "t002_table1_summarytable_macro",
+  "source_file": "Table1_Final_DKM.sas",
+  "source_blob_sha": "4883ced943d2912f9282af2b5130d3fc4f5be109",
+  "source_commit": "f9806e8cae56be172d07bee9b02b45ad9b887076",
+  "notes": "The %summarytable macro and all its calls for the Table 1 descriptives; frailty.frail_cln mocked with 40 rows in the autoexec; the UNC path of the ODS RTF file shortened to a local file name."
+}

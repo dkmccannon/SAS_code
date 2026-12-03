@@ -1,0 +1,181 @@
+Table 1: Descriptive Summary for Baseline older population data of Retirement Communities of a Randomized Cluster Community Trial 1
+                                                                                  17:45 Thursday, December 3, 2026
+
+                                                 The CONTENTS Procedure
+
+                          Data Set Name        FRAILTY.FRAIL          Observations          40
+                          Member Type          DATA                   Variables             25
+                          Engine               PARQUET                Indexes               0
+                          Created              12/03/2026 17:45:54    Deleted Observations  0
+                          Last Modified        12/03/2026 17:45:54    Compressed            NO
+                          Protection                                  Sorted                NO
+                          Data Set Type
+                          Label
+                          Encoding             utf-8  Unicode (UTF-8)
+
+
+                                            Engine/Host Dependent Information
+
+                                          Filename           ././frail.parquet
+                                          Release Created    1.5.134
+                                          Host Created       LINUX
+                                          Inode Number       2858014
+                                          Access Permission  rw-r--r--
+                                          File Size (bytes)  18679
+
+
+                                       Alphabetic List of Variables and Attributes
+
+ #    Variable               Type    Len    Label
+
+ 7    age                    Num       8    Age of Participant
+16    apts                   Num       8    Apartments per Center
+ 3    assist_dev             Char     12    Assistive Device Type
+21    avg_allCDS             Num       8    Average of all Cul-de-sac Totals in proximity to Center
+20    avg_allcros            Num       8    Average of all Crossing Scale Totals in proximity to Center
+22    avg_allseg             Num       8    Average of all Segment Scale Totals in proximity to Center
+11    avg_pain_rating        Num       8    Pain Rating - 7 Day Avg
+15    a_s                    Num       8    Aesthetics and Social Score
+ 6    building_ID            Num       8    Building ID
+18    building_subsid        Num       8    Subsidized=0 or Private=1
+ 8    census_tract_income    Num       8    Proxy for Socio-Economic Status
+19    city_burb              Num       8    Center in City=0 or Suburb=1
+12    daylight               Num       8    Daylight - 7 Day Avg (minutes)
+17    dl_use                 Num       8    Destinations and Land Use
+ 2    education              Char     24    Highest Level of Education
+ 4    frailty_category       Char     10    Frailty Category (Non-Frail, Pre-Frail, Frail)
+ 9    frailty_score          Num       8    Frailty Score
+ 1    gender                 Char      8    Gender
+10    health_conditions      Num       8    Comorbidities
+13    rain                   Num       8    Precipitation (inches)
+ 5    rec_ID                 Num       8    Record ID
+23    streetscape            Num       8    Positive Streetscape - Negative Streetscape = Average in proximity to Center
+14    temp                   Num       8    Average Temperature (degrees F) 7 Day Avg
+25    total                  Num       8    MAP Assessment Total Score
+24    tot_wo_cros            Num       8    Total MAP assessment without Crosswalk data
+
+Table 1: Descriptive Summary for Baseline older population data of Retirement Communities of a Randomized Cluster Community Trial 2
+                                                                                  17:45 Thursday, December 3, 2026
+
+                                                   The FREQ Procedure
+
+                                                        Gender
+
+                                            gender    Frequency     Percent
+                                            -------------------------------
+                                            Female          27       67.50
+                                            Male            13       32.50
+Table 1: Descriptive Summary for Baseline older population data of Retirement Communities of a Randomized Cluster Community Trial 3
+                                                                                  17:45 Thursday, December 3, 2026
+
+                                                   The FREQ Procedure
+
+                                               Highest Level of Education
+
+                                       education            Frequency     Percent
+                                       ------------------------------------------
+                                       College                    10       25.00
+                                       High School                10       25.00
+                                       Masters Or Higher          10       25.00
+                                       Some College               10       25.00
+Table 1: Descriptive Summary for Baseline older population data of Retirement Communities of a Randomized Cluster Community Trial 4
+                                                                                  17:45 Thursday, December 3, 2026
+
+                                                   The FREQ Procedure
+
+                                            Proxy for Socio-Economic Status
+
+                                      census_tract_income    Frequency     Percent
+                                      --------------------------------------------
+                                                        0          13       32.50
+                                                        1          14       35.00
+                                                        2          13       32.50
+Table 1: Descriptive Summary for Baseline older population data of Retirement Communities of a Randomized Cluster Community Trial 5
+                                                                                  17:45 Thursday, December 3, 2026
+
+                                                   The FREQ Procedure
+
+                                                 Assistive Device Type
+
+                                         assist_dev      Frequency     Percent
+                                         -------------------------------------
+                                         Cane                  10       25.00
+                                         None                  10       25.00
+                                         Other/Scoote          10       25.00
+                                         Walker                10       25.00
+Table 1: Descriptive Summary for Baseline older population data of Retirement Communities of a Randomized Cluster Community Trial 6
+                                                                                  17:45 Thursday, December 3, 2026
+
+                                                   The FREQ Procedure
+
+                                     Frailty Category (Non-Frail, Pre-Frail, Frail)
+
+                                       frailty_category    Frequency     Percent
+                                       -----------------------------------------
+                                       Frail                     13       32.50
+                                       Non-Frail                 13       32.50
+                                       Pre-Frail                 14       35.00
+Table 1: Descriptive Summary for Baseline older population data of Retirement Communities of a Randomized Cluster Community Trial 7
+                                                                                  17:45 Thursday, December 3, 2026
+
+                                                   The FREQ Procedure
+
+                                               Subsidized=0 or Private=1
+
+                                        building_subsid    Frequency     Percent
+                                        ----------------------------------------
+                                                      0          20       50.00
+                                                      1          20       50.00
+Table 1: Descriptive Summary for Baseline older population data of Retirement Communities of a Randomized Cluster Community Trial 8
+                                                                                  17:45 Thursday, December 3, 2026
+
+                                                   The FREQ Procedure
+
+                                              Center in City=0 or Suburb=1
+
+                                           city_burb    Frequency     Percent
+                                           ----------------------------------
+                                                   0          27       67.50
+                                                   1          13       32.50
+Table 1. Baseline Characteristics of a Cluster-Randomized Community Trial investigating the association between Individual and Center Level Predictors of Physical Activity for a Frail-prone Older Adult Population in the Chicago Area 9
+                                                                                  17:45 Thursday, December 3, 2026
+
+                varname                             display_cat          descriptive            Overall
+
+                Age                                 Mean (SD)            77.25 (7.26)
+                Gender                              Female               27 (67.5%)
+                Gender                              Male                 13 (32.5%)
+                Highest Level of Education          College              10 (25.0%)
+                Highest Level of Education          High School          10 (25.0%)
+                Highest Level of Education          Masters Or Higher    10 (25.0%)
+                Highest Level of Education          Some College         10 (25.0%)
+                Census Tract Income                 0                    13 (32.5%)
+                Census Tract Income                 1                    14 (35.0%)
+                Census Tract Income                 2                    13 (32.5%)
+                Assistive Devices                   Cane                 10 (25.0%)
+                Assistive Devices                   None                 10 (25.0%)
+                Assistive Devices                   Other/Scoote         10 (25.0%)
+                Assistive Devices                   Walker               10 (25.0%)
+                Frailty Category Baseline           Frail                13 (32.5%)
+                Frailty Category Baseline           Non-Frail            13 (32.5%)
+                Frailty Category Baseline           Pre-Frail            14 (35.0%)
+                Frailty Score Baseline              Mean (SD)            2.45 (0.87)
+                Other Health Conditions             Median (IQR)         4 (2.0 - 6.0)
+                Average Pain Rating                 Median (IQR)         5 (2.0 - 7.0)
+                Daylight (minutes)                  Mean (SD)            589.00 (17.38)
+                Precipitation (inches)              Mean (SD)            0.20 (0.12)
+                Temperature (degrees Fahrenheit)    Mean (SD)            52.25 (13.07)
+                Aesthetics and Social               Mean (SD)            1.00 (1.43)
+                Apartments per Site                 Median (IQR)         139 (108.5 - 168.5)
+                Destinations and Land Use           Mean (SD)            3.50 (2.32)
+                Subsidized or Private               Subsidized           20 (50.0%)
+                Subsidized or Private               Private              20 (50.0%)
+                City or Suburb                      City                 27 (67.5%)
+                City or Suburb                      Suburb               13 (32.5%)
+                Average Crossing Total              Mean (SD)            1.88 (1.42)
+                Average Cul-de-sac Total            Mean (SD)            1.48 (0.86)
+                Average Segment Total               Mean (SD)            2.43 (1.42)
+                Average Streetscape Total Score     Mean (SD)            0.83 (3.05)
+                Total without Crossing Score        Mean (SD)            33.50 (8.73)
+                MAPS Total                          Mean (SD)            35.38 (8.95)
+

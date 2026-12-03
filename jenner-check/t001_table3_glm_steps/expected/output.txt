@@ -1,0 +1,78 @@
+                                                   The Jenner System              17:45 Thursday, December 3, 2026     1
+
+                                                   The GLM Procedure
+                                                Class Level Information    
+
+                                            Class       Levels  Values     
+                                            --------  --------  -----------
+                                            gender           2  Female Male
+
+                                         Number of Observations Read        60
+                                         Number of Observations Used        60
+
+                                                   The GLM Procedure
+                                               Dependent Variable: steps                         
+
+                       Source                 DF  Sum of Squares  Mean Square   F Value    Pr > F
+                       ---------------  --------  --------------  -----------  --------  --------
+                       Model                   4     15418548.30   3854637.08     55.43    <.0001
+                       Error                  55      3824772.03     69541.31                    
+                       Corrected Total        59     19243320.33                                 
+
+                                       R-Square  Coeff Var  Root MSE  steps Mean
+                                       --------  ---------  --------  ----------
+                                       0.801242   4.868884  263.7069    5416.167
+
+                          Source             DF    Type I SS  Mean Square   F Value    Pr > F
+                          -----------  --------  -----------  -----------  --------  --------
+                          gender              1   1577813.33   1577813.33     22.69    <.0001
+                          temp                1   2134528.05   2134528.05     30.69    <.0001
+                          streetscape         1  11404384.10  11404384.10    163.99    <.0001
+                          a_s                 1    301822.82    301822.82      4.34    0.0419
+
+                          Source             DF  Type III SS  Mean Square   F Value    Pr > F
+                          -----------  --------  -----------  -----------  --------  --------
+                          gender              1    893437.19    893437.19     12.85    0.0007
+                          temp                1    675117.01    675117.01      9.71    0.0029
+                          streetscape         1  11330850.13  11330850.13    162.94    <.0001
+                          a_s                 1    301822.82    301822.82      4.34    0.0419
+
+                                                  Parameter Estimates                                         
+
+          Parameter           Estimate  Standard Error   t Value  Pr > |t|  95% Confidence Limits             
+          -------------  -------------  --------------  --------  --------  ---------------------  -----------
+          Intercept      4636.389704 B     254.3269796     18.23    <.0001            4126.707048  5146.072361
+          gender Female  -260.591444 B      72.7025378     -3.58    0.0007            -406.290586  -114.892302
+          gender Male       0.000000 B               .         .         .                                    
+          temp             12.267954         3.9373502      3.12    0.0029               4.377328    20.158580
+          streetscape     142.476187        11.1617546     12.76    <.0001             120.107531   164.844843
+          a_s              42.896514        20.5905243      2.08    0.0419               1.632182    84.160847
+
+ NOTE: The X'X matrix has been found to be singular, and a generalized inverse was used to solve the normal equations.
+       Terms whose estimates are followed by the letter 'B' are not uniquely estimable.
+
+                                                   The Jenner System              17:45 Thursday, December 3, 2026     2
+
+             Obs    Dependent    Parameter        Estimate    Biased     StdErr     tValue        Probt
+
+              1       steps      Intercept         4636.39       1      254.327    18.2300    5.615675E-25
+              2       steps      gender Female     -260.59       1       72.703    -3.5844    0.0007174351
+              3       steps      gender Male          0.00       1         .         .                   .
+              4       steps      temp                12.27       0        3.937     3.1158    0.0029138233
+              5       steps      streetscape        142.48       0       11.162    12.7647     4.42872E-18
+              6       steps      a_s                 42.90       0       20.591     2.0833     0.041883851
+
+                            Table 3: Multivariable Model of Predictors for Physical Activity                           3
+                                                                                  17:45 Thursday, December 3, 2026
+                                                    Daylight Removed
+
+            Parameter        Beta                                CI         Pval
+
+            Intercept                                  4636.4    (. - .)                                   0
+            gender Female                              -260.6    (. - .)                              0.0007
+            gender Male                                     0    (. - .)                                   .
+            temp                                         12.3    (. - .)                              0.0029
+            streetscape                                 142.5    (. - .)                                   0
+            a_s                                          42.9    (. - .)                              0.0419
+            Model                                                                                          0
+

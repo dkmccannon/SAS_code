@@ -1,0 +1,28 @@
+{
+  "_captured_at": "2026-12-03T17:50:00Z",
+  "_captured_run_id": "r_c1a8d2dcae594f6db9ab123cfe70548e",
+  "status": "ok",
+  "exit_code": 1,
+  "log_contains": [
+    "NOTE: Library FRAILTY assigned"
+  ],
+  "log_does_not_contain": [
+    "ERROR:",
+    "[JENNER-ERROR"
+  ],
+  "diagnostics": {
+    "parse_warnings": [],
+    "runtime_warnings": [
+      "Variable Overall has different lengths on BASE and DATA files (BASE 1 DATA 40).",
+      "Variable Overall has different lengths on BASE and DATA files (BASE 1 DATA 40).",
+      "Variable Overall has different lengths on BASE and DATA files (BASE 1 DATA 40).",
+      "Variable Overall has different lengths on BASE and DATA files (BASE 1 DATA 40).",
+      "Variable Overall has different lengths on BASE and DATA files (BASE 1 DATA 40).",
+      "Variable Overall has different lengths on BASE and DATA files (BASE 1 DATA 40).",
+      "Variable Overall has different lengths on BASE and DATA files (BASE 1 DATA 40).",
+      "Variable Overall has different lengths on BASE and DATA files (BASE 1 DATA 40).",
+      "Variable Overall has different lengths on BASE and DATA files (BASE 1 DATA 40).",
+      "Variable Overall has different lengths on BASE and DATA files (BASE 1 DATA 40)."
+    ]
+  }
+}

@@ -1,0 +1,239 @@
+1          /* cap input rows for the captured run */
+2          options obs=100;
+NOTE: Option OBS changed to 100.
+3          /* mock stand-in for the frailty library: 60 rows with the columns Table3 reads */
+4          libname frailty ".";
+NOTE: Library FRAILTY assigned path=..
+5          data frailty.frail;
+6            call streaminit(42);
+7            do i=1 to 60;
+8              gender = ifc(mod(i,3)=0,"Male","Female");
+9              temp = 45 + mod(i*7+i*i,35);
+10             streetscape = mod(i*3,11) - 4;
+11             a_s = mod(i*i+3*i,5) - 1;
+12             steps = 4000 + 120*temp/10 + 150*streetscape + 200*(gender="Male") + 40*a_s + mod(i*37,900);
+13             output;
+14           end;
+15           drop i;
+16         run;
+NOTE: DATA FRAILTY.FRAIL
+
+
+NOTE: The data set FRAILTY.FRAIL has 60 observations and 5 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+17
+18         ********************************
+19         Data Folder:
+20
+21         Written by: Kyle McCannon
+22
+23         General Description:
+24         Generated Table 3 of Multivariable Model
+25
+26         Date: 03/20/2022
+27
+28         Input Folders: \\fsmresfiles.fsm.northwestern.edu\fsmresfiles\PrevMed\Biostatistics\MSB\2021_2022\Thesis Projects\McCannon\Code\frail.sas
+29
+30         file: \frail.sas
+31
+32         Output Folders: \\fsmresfiles.fsm.northwestern.edu\fsmresfiles\PrevMed\Biostatistics\MSB\2021_2022\Thesis Projects\McCannon\Output
+33
+34         file: \Table3.rtf
+35
+36         *********************************;
+37
+38         proc datasets library=work kill nolist; quit;
+NOTE: PROC DATASETS library=WORK
+
+39
+40         * complete model;
+41         ods trace on;
+42         proc glm data=frailty.frail plots=(diagnostics residuals) outstat=frailstats;
+43         	class gender;
+44         	model steps = gender temp streetscape a_s / clparm solution;
+45         	ods output ParameterEstimates=frailtymvm;
+46         	ods output OverallANOVA=frailtyanova;
+47         run;quit;
+NOTE: PROC GLM data=FRAILTY.FRAIL
+
+Output Added:
+-------------
+Name:       OverallANOVA
+Label:      Analysis of Variance
+Path:       Glm.OverallANOVA
+-------------
+NOTE: ODS OUTPUT: ParameterEstimates written to 'WORK.FRAILTYMVM'.
+NOTE: ODS OUTPUT: OverallANOVA written to 'WORK.FRAILTYANOVA'.
+NOTE: OUTSTAT dataset written to: WORK.FRAILSTATS
+NOTE: PROC GLM ODS Graphics generated.
+NOTE: PROC GLM statement used.
+48
+49         proc print data=frailtymvm;run;
+NOTE: PROC PRINT data=WORK.FRAILTYMVM
+
+Output Added:
+-------------
+Name:       Print
+Label:      Print
+Path:       Print.Print
+-------------
+NOTE: PROC PRINT completed: 6 observations printed, 7 variables
+
+NOTE: There were 6 observations read from the data set WORK.FRAILTYMVM.
+NOTE: PROC PRINT elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+50
+51
+52
+53
+54         data work.frailmvm;
+55         	attrib 	Parameter length=$50.
+56         			Beta length=$50.
+57         			CI length=$50.
+58         			Pval length=$50.;
+59
+60         	set work.frailtymvm;
+61         	Beta=round(Estimate, 0.1);
+62         	Pval=round(Probt, 0.0001);
+63         	CI="("||trim(left(round(LowerCL, 0.1)))||" - "||trim(left(round(UpperCL, 0.1)))||")";
+64         	keep Parameter Beta CI Pval;
+65         run;
+NOTE: DATA WORK.FRAILMVM
+
+NOTE: Variable LowerCL is uninitialized.
+NOTE: Variable UpperCL is uninitialized.
+NOTE: Numeric values have been converted to character values at the places given by: (Line):(Column).
+
+NOTE: There were 6 observations read from the data set WORK.FRAILTYMVM.
+NOTE: The data set WORK.FRAILMVM has 6 observations and 4 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+66
+67
+68
+69         data work.frailanova;
+70         	attrib Parameter length=$50.
+71         			Beta length=$50.
+72         			CI length=$50.
+73         			Pval length=$50.;
+74
+75         	set work.frailtyanova;
+76         	Parameter=Source;
+77         	Beta=" ";
+78         	Pval=round(ProbF, 0.0001);
+79         	CI=" ";
+80         	if Source="Error" or Source="Corrected Total" then delete;
+81         	keep Parameter Beta CI Pval;
+82         run;
+NOTE: DATA WORK.FRAILANOVA
+
+NOTE: Numeric values have been converted to character values at the places given by: (Line):(Column).
+
+NOTE: There were 3 observations read from the data set WORK.FRAILTYANOVA.
+NOTE: The data set WORK.FRAILANOVA has 1 observations and 4 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+83
+84
+85
+86         proc append base=frailmvm data=work.frailanova;run;
+NOTE: PROC APPEND base=WORK.FRAILMVM data=WORK.FRAILANOVA
+
+NOTE: Appending WORK.FRAILANOVA to WORK.FRAILMVM.
+NOTE: There were 1 observations read from the data set WORK.FRAILANOVA.
+NOTE: 1 observations added.
+NOTE: The data set WORK.FRAILMVM has 7 observations and 4 variables.
+87
+88         /*
+89         proc sort data=frailmvm;
+90         	by Parameter;
+91         run;
+92
+93
+94         * remove daylight model;
+95         ods trace on;
+96         proc glm data=frailty.frail plots=(diagnostics residuals) outstat=frailstats;
+97         	class gender;
+98         	model steps = gender temp streetscape a_s / clparm solution;
+99         	ods output ParameterEstimates=frailtymvm;
+100        	ods output OverallANOVA=frailtyanova;
+101        run;quit;
+102
+103        proc print data=frailtymvm;run;
+104
+105
+106
+107
+108        data work.frailmvm2;
+109        	attrib 	Parameter length=$50.
+110        			Beta length=$50.
+111        			CI length=$50.
+112        			Pval length=$50.;
+113
+114        	set work.frailtymvm;
+115        	Beta=round(Estimate, 0.1);
+116        	Pval=round(Probt, 0.0001);
+117        	CI="("||trim(left(round(LowerCL, 0.1)))||" - "||trim(left(round(UpperCL, 0.1)))||")";
+118        	keep Parameter Beta CI Pval;
+119        run;
+120
+121
+122
+123        data work.frailanova2;
+124        	attrib Parameter length=$50.
+125        			Beta length=$50.
+126        			CI length=$50.
+127        			Pval length=$50.;
+128
+129        	set work.frailtyanova;
+130        	Parameter=Source;
+131        	Beta=" ";
+132        	Pval=round(ProbF, 0.0001);
+133        	CI=" ";
+134        	if Source="Error" or Source="Corrected Total" then delete;
+135        	keep Parameter Beta CI Pval;
+136        run;
+137
+138        proc append base=frailmvm2 data=work.frailanova2;run;
+139
+140        proc sort data=frailmvm2;
+141        	by Parameter;
+142        run;
+143
+144        data work.mergemvm;
+145        	merge frailmvm frailmvm2;
+146        	by Parameter;
+147        run;
+148
+149        proc print data=work.mergemvm;run;
+150
+151        */
+152
+153        ods rtf file="Table3_daylight.rtf" Style=Journal;
+154        title "Table 3: Multivariable Model of Predictors for Physical Activity";
+155        title2 "Daylight Removed";
+156        proc print data=frailMVM noobs;run;
+NOTE: PROC PRINT data=WORK.FRAILMVM
+
+Output Added:
+-------------
+Name:       Print
+Label:      Print
+Path:       Print.Print
+-------------
+NOTE: PROC PRINT completed: 7 observations printed, 4 variables
+
+NOTE: There were 7 observations read from the data set WORK.FRAILMVM.
+NOTE: PROC PRINT elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+157        title;
+158        ods rtf close;
+NOTE: ODS RTF: wrote report to /tmp/work/r_eb4e89286cbe4853b61b724bb2ca6920/Table3_daylight.rtf.
+NOTE: ODS plot written: ./ods_output/glm_diagnostics.svg
+NOTE: ODS plot written: ./ods_output/glm_residualplots.svg
