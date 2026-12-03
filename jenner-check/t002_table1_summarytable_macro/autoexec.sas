@@ -1,0 +1,36 @@
+/* cap input rows for the captured run */
+options obs=100;
+/* mock stand-in for frailty.frail_cln: 40 rows with the columns the Table 1 macro reads */
+libname frailty ".";
+data frailty.frail_cln;
+  length gender $8 education $24 assist_dev $12 frailty_category $10;
+  do i=1 to 40;
+    rec_ID = 1000 + i;
+    building_ID = mod(i,9) + 1;
+    age = 65 + mod(i*7,25);
+    gender = ifc(mod(i,3)=0,"Male","Female");
+    education = choosec(mod(i,4)+1,"High School","Some College","College","Masters Or Higher");
+    census_tract_income = mod(i,3);
+    assist_dev = choosec(mod(i,4)+1,"None","Cane","Walker","Other/Scooter/Wheelchair");
+    frailty_category = choosec(mod(i,3)+1,"Non-Frail","Pre-Frail","Frail");
+    frailty_score = round(1 + mod(i*13,30)/10, 0.001);
+    health_conditions = mod(i*5,9);
+    avg_pain_rating = mod(i*3,10);
+    daylight = 560 + mod(i*11,60);
+    rain = round(mod(i*7,40)/100, 0.01);
+    temp = 30 + mod(i*17,45);
+    a_s = mod(i,5) - 1;
+    apts = 80 + mod(i*9,120);
+    dl_use = mod(i*3,8);
+    building_subsid = mod(i,2);
+    city_burb = mod(i,3)=0;
+    avg_allcros = mod(i*5,20)/4;
+    avg_allCDS = mod(i*7,15)/5;
+    avg_allseg = mod(i*3,25)/5;
+    streetscape = mod(i,11) - 4;
+    tot_wo_cros = 20 + mod(i*3,30);
+    total = tot_wo_cros + avg_allcros;
+    output;
+  end;
+  drop i;
+run;

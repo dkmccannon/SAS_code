@@ -1,0 +1,2404 @@
+1          /* cap input rows for the captured run */
+2          options obs=100;
+NOTE: Option OBS changed to 100.
+3          /* mock stand-in for frailty.frail_cln: 40 rows with the columns the Table 1 macro reads */
+4          libname frailty ".";
+NOTE: Library FRAILTY assigned path=..
+5          data frailty.frail_cln;
+6            length gender $8 education $24 assist_dev $12 frailty_category $10;
+7            do i=1 to 40;
+8              rec_ID = 1000 + i;
+9              building_ID = mod(i,9) + 1;
+10             age = 65 + mod(i*7,25);
+11             gender = ifc(mod(i,3)=0,"Male","Female");
+12             education = choosec(mod(i,4)+1,"High School","Some College","College","Masters Or Higher");
+13             census_tract_income = mod(i,3);
+14             assist_dev = choosec(mod(i,4)+1,"None","Cane","Walker","Other/Scooter/Wheelchair");
+15             frailty_category = choosec(mod(i,3)+1,"Non-Frail","Pre-Frail","Frail");
+16             frailty_score = round(1 + mod(i*13,30)/10, 0.001);
+17             health_conditions = mod(i*5,9);
+18             avg_pain_rating = mod(i*3,10);
+19             daylight = 560 + mod(i*11,60);
+20             rain = round(mod(i*7,40)/100, 0.01);
+21             temp = 30 + mod(i*17,45);
+22             a_s = mod(i,5) - 1;
+23             apts = 80 + mod(i*9,120);
+24             dl_use = mod(i*3,8);
+25             building_subsid = mod(i,2);
+26             city_burb = mod(i,3)=0;
+27             avg_allcros = mod(i*5,20)/4;
+28             avg_allCDS = mod(i*7,15)/5;
+29             avg_allseg = mod(i*3,25)/5;
+30             streetscape = mod(i,11) - 4;
+31             tot_wo_cros = 20 + mod(i*3,30);
+32             total = tot_wo_cros + avg_allcros;
+33             output;
+34           end;
+35           drop i;
+36         run;
+NOTE: DATA FRAILTY.FRAIL_CLN
+
+
+NOTE: The data set FRAILTY.FRAIL_CLN has 40 observations and 25 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+37
+38         ********************************
+39         Data Folder:
+40         \\fsmresfiles.fsm.northwestern.edu\fsmresfiles\PrevMed\Biostatistics\MSB\2021_2022\Thesis Projects\McCannon\Code\Table1_Final_DKM.sas
+41
+42         Written by: Kyle McCannon
+43
+44         General Description:
+45         Table 1 Macro for descriptive statistics of continuous, ordinal, and categorical data.
+46         Outputs to an excel file with a Journal Style format in the Output folder.
+47
+48         Date: 2/8/22
+49
+50         Input Folders:
+51         \\fsmresfiles.fsm.northwestern.edu\fsmresfiles\PrevMed\Biostatistics\MSB\2021_2022\Thesis Projects\McCannon\Code
+52
+53         Output Folders:
+54         \\fsmresfiles.fsm.northwestern.edu\fsmresfiles\PrevMed\Biostatistics\MSB\2021_2022\Thesis Projects\McCannon\Output
+55
+56         File:
+57         Table1.rtf
+58
+59         *********************************;
+60
+61
+62
+63
+64
+65
+66
+67
+68         proc datasets library=work kill nolist; quit;
+NOTE: PROC DATASETS library=WORK
+
+69
+70
+71         Title "Table 1: Descriptive Summary for Baseline older population data of Retirement Communities of a Randomized Cluster Community Trial";
+72
+73
+74
+75         option mprint symbolgen;
+76
+77
+78
+79
+80
+81
+82
+83         ***********************************************************
+84
+85         LABELING
+86
+87         ***********************************************************;
+88
+89
+90         DATA FRAILTY.FRAIL;
+91         	SET FRAILTY.FRAIL_CLN;
+92         	LABEL 	a_s=				"Aesthetics and Social Score"
+93         			age=				"Age of Participant"
+94         			apts=				"Apartments per Center"
+95         			assist_dev=			"Assistive Device Type"
+96         			avg_allCDS=			"Average of all Cul-de-sac Totals in proximity to Center"
+97         			avg_allcros=		"Average of all Crossing Scale Totals in proximity to Center"
+98         			avg_allseg=			"Average of all Segment Scale Totals in proximity to Center"
+99         			avg_pain_rating=	"Pain Rating - 7 Day Avg"
+100        			building_ID=		"Building ID"
+101        			building_subsid=	"Subsidized=0 or Private=1"
+102        			census_tract_income="Proxy for Socio-Economic Status"
+103        			city_burb=			"Center in City=0 or Suburb=1"
+104        			daylight=			"Daylight - 7 Day Avg (minutes)"
+105        			dl_use=				"Destinations and Land Use"
+106        			education=			"Highest Level of Education"
+107        			frailty_category=	"Frailty Category (Non-Frail, Pre-Frail, Frail)"
+108        			frailty_score=		"Frailty Score"
+109        			gender=				"Gender"
+110        			health_conditions=	"Comorbidities"
+111        			race=				"Race"
+112        			rain=				"Precipitation (inches)"
+113        			rec_ID= 			"Record ID"
+114        			steps=				"Steps (7 Day Avg) proxy for Physical Activity"
+115        			streetscape=		"Positive Streetscape - Negative Streetscape = Average in proximity to Center"
+116        			temp=				"Average Temperature (degrees F) 7 Day Avg"
+117        			tot_wo_cros=		"Total MAP assessment without Crosswalk data"
+118        			total=				"MAP Assessment Total Score";
+119        run;
+NOTE: DATA FRAILTY.FRAIL
+
+NOTE: Variable race is uninitialized.
+NOTE: Variable steps is uninitialized.
+
+NOTE: There were 40 observations read from the data set FRAILTY.FRAIL_CLN.
+NOTE: The data set FRAILTY.FRAIL has 40 observations and 25 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+120
+121        proc contents data=frailty.frail;run;
+NOTE: PROC CONTENTS data=FRAILTY.FRAIL
+
+122
+123
+124
+125        ************************************************************
+126
+127        Formatting
+128
+129        ************************************************************;
+130
+131        *Variables to be scaled or formatted: Ask thesis advisor
+132
+133        a_s (-1, 0, 1, 2, 3)
+134        apts (
+135        avg_allCDS
+136        avg_allcros
+137        avg_allseg
+138        census_tract_income
+139        dl_use
+140        streetscape
+141        tot_wo_cros
+142        total
+143
+144        ;
+145        proc format;
+146        	value centracin;
+147        	value	subpri		0="Subsidized"
+148        						1="Private";
+149        	value	ctbrb		0="City"
+150        						1="Suburb";
+151        run;
+NOTE: PROC FORMAT library=WORK
+
+NOTE: FORMAT centracin defined (0 ranges).
+NOTE: FORMAT subpri defined (2 ranges).
+NOTE: FORMAT ctbrb defined (2 ranges).
+152
+153
+154
+155        ************************************************************
+156
+157        MACRO FOR TABLE
+158
+159        ************************************************************;
+160
+161        %MACRO summarytable(dataset, vartype, varname, longname, fmtname);
+162        %if &vartype="continuous" %then %do;
+163
+164        PROC MEANS data=&dataset mean std noprint; *&dataset;
+165        	var &varname; *&varname;
+166        	output out=continuous_&varname mean=avg std=std; *continuous_&varname;
+167        RUN;
+168
+169        DATA continuous_&varname._2(keep=Descriptive Overall);*continuous_&varname._2;
+170        	set continuous_&varname;*continuous_&varname;
+171        	length descriptive $40.;
+172        	Overall = " ";
+173        	descriptive=trim(left(put(avg, 8.2)))||" ("||trim(left(put(std, 8.2)))||")";
+174        RUN;
+175
+176        DATA added_descript;
+177        	length varname display_cat $200.; *&varname;
+178        	set continuous_&varname._2;*&longname._2;
+179        	display_cat="Mean (SD)";
+180        	varname= "&longname"; *&longname;
+181        	overall=" ";
+182        	keep overall varname display_cat descriptive;
+183        RUN;
+184
+185        %END;
+186
+187        %if &vartype="ordinal" %then %do;
+188        PROC MEANS data=&dataset median p25 p75 noprint;
+189          var &varname ;
+190          output out=continuous_&varname median=med p25=p25 p75=p75;
+191        RUN;
+192
+193        DATA continuous_&varname._2 (keep= Descriptive Overall);
+194          set continuous_&varname;
+195          length descriptive $40.;
+196          Overall=" ";
+197          descriptive=trim(left(put(med,8.0)))||" ("||trim(left(put(p25,8.1)))||" - "||trim(left(put(p75,8.1)))||")";
+198        RUN;
+199
+200        DATA added_descript;
+201        	length Overall $40.;
+202        	length varname display_cat $200.;
+203        	set continuous_&varname._2;
+204        	Overall = _999;
+205        	display_cat = "Median (IQR)";
+206         	varname = "&longname";
+207        	keep Overall varname display_cat descriptive;
+208        RUN;
+209        %end;
+210
+211
+212
+213        %if &vartype="categorical" %then %do;
+214        	%if  &fmtname ="missing" %then %do;  *added for cat without format;
+215        	PROC FREQ data= &dataset ;*&dataset;
+216        		table &varname / missing nocum;*&varname;
+217        		ods output OneWayFreqs=cat;
+218        	RUN;
+219
+220        	DATA cat2;
+221        		set cat;
+222        		if &varname= . then call symput ("ntot", put(frequency, best12.));
+223        	RUN;
+224
+225        	DATA cat3 (keep = descriptive &varname); *&varname;
+226        		set cat2;
+227        		length descriptive $40.;
+228        		descriptive = trim(left(put(frequency,8.0)))||" ("||trim(left(put(percent,8.1)))||"%)";
+229        	RUN;
+230
+231        	PROC SORT data= cat3;
+232        		by &varname; *&varname;
+233        	RUN;
+234
+235        	DATA cat4 (drop= &varname);
+236        		set cat3;
+237        		varname = "&longname";*&longname;
+238        		display_cat= &varname;
+239        	RUN;
+240
+241        	DATA added_descript;
+242        		length overall $40.;
+243        		length varname display_cat $200.;
+244        		set cat4;
+245        		Overall =" ";
+246        		keep overall varname display_cat descriptive;
+247        	RUN;
+248        	%END;
+249
+250        	%else %do;
+251        		PROC FREQ data= &dataset ;*&dataset;
+252        			table &varname / missing nocum;*&varname;
+253        			ods output OneWayFreqs=cat;
+254        		RUN;
+255
+256        		DATA cat2;
+257        			set cat;
+258        			if &varname= . then call symput ("ntot", put(frequency, best12.));
+259        		RUN;
+260
+261        		DATA cat3 (keep = descriptive &varname); *&varname;
+262        			set cat2;
+263        			length descriptive $40.;
+264        			format &varname &fmtname..; *add &varname &fmtname;
+265        			descriptive = trim(left(put(frequency,8.0)))||" ("||trim(left(put(percent,8.1)))||"%)";
+266        		RUN;
+267
+268        		PROC SORT data= cat3;
+269        			by &varname; *&varname;
+270        		RUN;
+271
+272        		DATA cat4 (drop= &varname);
+273        			set cat3;
+274        			varname = "&longname";*&longname;
+275        			display_cat= put(&varname, &fmtname..); *&varname + &fmtname;
+276        		RUN;
+277
+278        		DATA added_descript;
+279        			length overall $40.;
+280        			length varname display_cat $200.;
+281        			set cat4;
+282        			Overall =" ";
+283        			format &varname &fmtname..;
+284        			keep overall varname display_cat descriptive;
+285        		RUN;
+286        	%END;
+287
+288        %END;
+289        proc append base=descriptives data=added_descript force; run;
+290
+291
+292        %MEND;
+293
+294
+295        *Demographic Variables
+296
+297        ;
+298
+299        *age;
+300
+301        %summarytable(dataset=frailty.frail, vartype="continuous", varname=age, longname=Age)
+SYMBOLGEN:  Macro variable VARTYPE resolves to "continuous"
+SYMBOLGEN:  Macro variable VARTYPE resolves to "continuous"
+SYMBOLGEN:  Macro variable VARTYPE resolves to "continuous"
+SYMBOLGEN:  Macro variable DATASET resolves to frailty.frail
+SYMBOLGEN:  Macro variable DATASET resolves to frailty.frail
+SYMBOLGEN:  Macro variable VARNAME resolves to age
+SYMBOLGEN:  Macro variable VARNAME resolves to age
+SYMBOLGEN:  Macro variable VARNAME resolves to age
+SYMBOLGEN:  Macro variable VARNAME resolves to age
+SYMBOLGEN:  Macro variable VARNAME resolves to age
+SYMBOLGEN:  Macro variable VARNAME resolves to age
+SYMBOLGEN:  Macro variable VARNAME resolves to age
+SYMBOLGEN:  Macro variable VARNAME resolves to age
+SYMBOLGEN:  Macro variable VARNAME resolves to age
+SYMBOLGEN:  Macro variable VARNAME resolves to age
+SYMBOLGEN:  Macro variable LONGNAME resolves to Age
+SYMBOLGEN:  Macro variable LONGNAME resolves to Age
+SYMBOLGEN:  Macro variable LONGNAME resolves to Age
+MPRINT(SUMMARYTABLE):   PROC MEANS data=frailty.frail mean std noprint;
+MPRINT(SUMMARYTABLE):   *frailty.frail;
+MPRINT(SUMMARYTABLE):   var age;
+MPRINT(SUMMARYTABLE):   *age;
+MPRINT(SUMMARYTABLE):   output out=continuous_age mean=avg std=std;
+MPRINT(SUMMARYTABLE):   *continuous_age;
+MPRINT(SUMMARYTABLE):   RUN;
+MPRINT(SUMMARYTABLE):   DATA continuous_age_2(keep=Descriptive Overall);
+MPRINT(SUMMARYTABLE):   *continuous_age_2;
+MPRINT(SUMMARYTABLE):   set continuous_age;
+MPRINT(SUMMARYTABLE):   *continuous_age;
+MPRINT(SUMMARYTABLE):   length descriptive $40.;
+MPRINT(SUMMARYTABLE):   Overall = " ";
+MPRINT(SUMMARYTABLE):   descriptive=trim(left(put(avg, 8.2)))||" ("||trim(left(put(std, 8.2)))||")";
+MPRINT(SUMMARYTABLE):   RUN;
+MPRINT(SUMMARYTABLE):   DATA added_descript;
+MPRINT(SUMMARYTABLE):   length varname display_cat $200.;
+MPRINT(SUMMARYTABLE):   *age;
+MPRINT(SUMMARYTABLE):   set continuous_age_2;
+MPRINT(SUMMARYTABLE):   *Age_2;
+MPRINT(SUMMARYTABLE):   display_cat="Mean (SD)";
+MPRINT(SUMMARYTABLE):   varname= "Age";
+MPRINT(SUMMARYTABLE):   *Age;
+MPRINT(SUMMARYTABLE):   overall=" ";
+MPRINT(SUMMARYTABLE):   keep overall varname display_cat descriptive;
+MPRINT(SUMMARYTABLE):   RUN;
+MPRINT(SUMMARYTABLE):   proc append base=descriptives data=added_descript force;
+MPRINT(SUMMARYTABLE):   run;
+NOTE: PROC MEANS
+NOTE: Output dataset WORK.CONTINUOUS_AGE has 1 observations and 4 variables.
+NOTE: PROC MEANS statement used.
+NOTE: DATA WORK.CONTINUOUS_AGE_2
+
+
+NOTE: There were 1 observations read from the data set WORK.CONTINUOUS_AGE.
+NOTE: The data set WORK.CONTINUOUS_AGE_2 has 1 observations and 2 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.ADDED_DESCRIPT
+
+
+NOTE: There were 1 observations read from the data set WORK.CONTINUOUS_AGE_2.
+NOTE: The data set WORK.ADDED_DESCRIPT has 1 observations and 4 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: PROC APPEND base=WORK.DESCRIPTIVES data=WORK.ADDED_DESCRIPT
+
+NOTE: Appending WORK.ADDED_DESCRIPT to WORK.DESCRIPTIVES.
+NOTE: BASE data set does not exist. DATA file is being copied to BASE file.
+NOTE: There were 1 observations read from the data set WORK.ADDED_DESCRIPT.
+NOTE: The data set WORK.DESCRIPTIVES has 1 observations and 4 variables.
+302
+303        *gender;
+304
+305        %summarytable(dataset=frailty.frail, vartype="categorical", varname=gender, longname=Gender, fmtname="missing") *LB - add fmtname="missing" for categorical variables without formats;
+SYMBOLGEN:  Macro variable VARTYPE resolves to "categorical"
+SYMBOLGEN:  Macro variable VARTYPE resolves to "categorical"
+SYMBOLGEN:  Macro variable VARTYPE resolves to "categorical"
+SYMBOLGEN:  Macro variable FMTNAME resolves to "missing"
+SYMBOLGEN:  Macro variable DATASET resolves to frailty.frail
+SYMBOLGEN:  Macro variable DATASET resolves to frailty.frail
+SYMBOLGEN:  Macro variable VARNAME resolves to gender
+SYMBOLGEN:  Macro variable VARNAME resolves to gender
+SYMBOLGEN:  Macro variable VARNAME resolves to gender
+SYMBOLGEN:  Macro variable VARNAME resolves to gender
+SYMBOLGEN:  Macro variable VARNAME resolves to gender
+SYMBOLGEN:  Macro variable VARNAME resolves to gender
+SYMBOLGEN:  Macro variable VARNAME resolves to gender
+SYMBOLGEN:  Macro variable VARNAME resolves to gender
+SYMBOLGEN:  Macro variable LONGNAME resolves to Gender
+SYMBOLGEN:  Macro variable LONGNAME resolves to Gender
+SYMBOLGEN:  Macro variable VARNAME resolves to gender
+MPRINT(SUMMARYTABLE):   *added for cat without format;
+MPRINT(SUMMARYTABLE):   PROC FREQ data= frailty.frail ;
+MPRINT(SUMMARYTABLE):   *frailty.frail;
+MPRINT(SUMMARYTABLE):   table gender / missing nocum;
+MPRINT(SUMMARYTABLE):   *gender;
+MPRINT(SUMMARYTABLE):   ods output OneWayFreqs=cat;
+MPRINT(SUMMARYTABLE):   RUN;
+MPRINT(SUMMARYTABLE):   DATA cat2;
+MPRINT(SUMMARYTABLE):   set cat;
+MPRINT(SUMMARYTABLE):   if gender= . then call symput ("ntot", put(frequency, best12.));
+MPRINT(SUMMARYTABLE):   RUN;
+MPRINT(SUMMARYTABLE):   DATA cat3 (keep = descriptive gender);
+MPRINT(SUMMARYTABLE):   *gender;
+MPRINT(SUMMARYTABLE):   set cat2;
+MPRINT(SUMMARYTABLE):   length descriptive $40.;
+MPRINT(SUMMARYTABLE):   descriptive = trim(left(put(frequency,8.0)))||" ("||trim(left(put(percent,8.1)))||"%)";
+MPRINT(SUMMARYTABLE):   RUN;
+MPRINT(SUMMARYTABLE):   PROC SORT data= cat3;
+MPRINT(SUMMARYTABLE):   by gender;
+MPRINT(SUMMARYTABLE):   *gender;
+MPRINT(SUMMARYTABLE):   RUN;
+MPRINT(SUMMARYTABLE):   DATA cat4 (drop= gender);
+MPRINT(SUMMARYTABLE):   set cat3;
+MPRINT(SUMMARYTABLE):   varname = "Gender";
+MPRINT(SUMMARYTABLE):   *Gender;
+MPRINT(SUMMARYTABLE):   display_cat= gender;
+MPRINT(SUMMARYTABLE):   RUN;
+MPRINT(SUMMARYTABLE):   DATA added_descript;
+MPRINT(SUMMARYTABLE):   length overall $40.;
+MPRINT(SUMMARYTABLE):   length varname display_cat $200.;
+MPRINT(SUMMARYTABLE):   set cat4;
+MPRINT(SUMMARYTABLE):   Overall =" ";
+MPRINT(SUMMARYTABLE):   keep overall varname display_cat descriptive;
+MPRINT(SUMMARYTABLE):   RUN;
+MPRINT(SUMMARYTABLE):   proc append base=descriptives data=added_descript force;
+MPRINT(SUMMARYTABLE):   run;
+NOTE: PROC FREQ
+NOTE: ODS OUTPUT: ONEWAYFREQS -> WORK.CAT
+NOTE: PROC FREQ statement used.
+NOTE: DATA WORK.CAT2
+
+NOTE: Character values have been converted to numeric values at the places given by: (Line):(Column).
+NOTE: Invalid numeric data, gender='Female' .
+Table=Table gender gender=Female Frequency=27 Percent=67.50 F_gender=Female _ERROR_=1 _N_=1
+NOTE: Invalid numeric data, gender='Male' .
+Table=Table gender gender=Male Frequency=13 Percent=32.50 F_gender=Male _ERROR_=1 _N_=2
+
+NOTE: There were 2 observations read from the data set WORK.CAT.
+NOTE: The data set WORK.CAT2 has 2 observations and 5 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.CAT3
+
+
+NOTE: There were 2 observations read from the data set WORK.CAT2.
+NOTE: The data set WORK.CAT3 has 2 observations and 2 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: PROC SORT data=WORK.CAT3
+
+NOTE: There were 2 observations read from the data set WORK.CAT3.
+NOTE: The data set WORK.CAT3 has 2 observations and 2 variables.
+NOTE: PROC SORT statement used.
+NOTE: DATA WORK.CAT4
+
+
+NOTE: There were 2 observations read from the data set WORK.CAT3.
+NOTE: The data set WORK.CAT4 has 2 observations and 3 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.ADDED_DESCRIPT
+
+
+NOTE: There were 2 observations read from the data set WORK.CAT4.
+NOTE: The data set WORK.ADDED_DESCRIPT has 2 observations and 4 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: PROC APPEND base=WORK.DESCRIPTIVES data=WORK.ADDED_DESCRIPT
+
+NOTE: Appending WORK.ADDED_DESCRIPT to WORK.DESCRIPTIVES.
+WARNING: Variable Overall has different lengths on BASE and DATA files (BASE 1 DATA 40).
+NOTE: There were 2 observations read from the data set WORK.ADDED_DESCRIPT.
+NOTE: 2 observations added.
+NOTE: The data set WORK.DESCRIPTIVES has 3 observations and 4 variables.
+306
+307
+308        *education;
+309
+310
+311        %summarytable(dataset=frailty.frail, vartype="categorical", varname=education, longname=Highest Level of Education, fmtname="missing")
+SYMBOLGEN:  Macro variable VARTYPE resolves to "categorical"
+SYMBOLGEN:  Macro variable VARTYPE resolves to "categorical"
+SYMBOLGEN:  Macro variable VARTYPE resolves to "categorical"
+SYMBOLGEN:  Macro variable FMTNAME resolves to "missing"
+SYMBOLGEN:  Macro variable DATASET resolves to frailty.frail
+SYMBOLGEN:  Macro variable DATASET resolves to frailty.frail
+SYMBOLGEN:  Macro variable VARNAME resolves to education
+SYMBOLGEN:  Macro variable VARNAME resolves to education
+SYMBOLGEN:  Macro variable VARNAME resolves to education
+SYMBOLGEN:  Macro variable VARNAME resolves to education
+SYMBOLGEN:  Macro variable VARNAME resolves to education
+SYMBOLGEN:  Macro variable VARNAME resolves to education
+SYMBOLGEN:  Macro variable VARNAME resolves to education
+SYMBOLGEN:  Macro variable VARNAME resolves to education
+SYMBOLGEN:  Macro variable LONGNAME resolves to Highest Level of Education
+SYMBOLGEN:  Macro variable LONGNAME resolves to Highest Level of Education
+SYMBOLGEN:  Macro variable VARNAME resolves to education
+MPRINT(SUMMARYTABLE):   *added for cat without format;
+MPRINT(SUMMARYTABLE):   PROC FREQ data= frailty.frail ;
+MPRINT(SUMMARYTABLE):   *frailty.frail;
+MPRINT(SUMMARYTABLE):   table education / missing nocum;
+MPRINT(SUMMARYTABLE):   *education;
+MPRINT(SUMMARYTABLE):   ods output OneWayFreqs=cat;
+MPRINT(SUMMARYTABLE):   RUN;
+MPRINT(SUMMARYTABLE):   DATA cat2;
+MPRINT(SUMMARYTABLE):   set cat;
+MPRINT(SUMMARYTABLE):   if education= . then call symput ("ntot", put(frequency, best12.));
+MPRINT(SUMMARYTABLE):   RUN;
+MPRINT(SUMMARYTABLE):   DATA cat3 (keep = descriptive education);
+MPRINT(SUMMARYTABLE):   *education;
+MPRINT(SUMMARYTABLE):   set cat2;
+MPRINT(SUMMARYTABLE):   length descriptive $40.;
+MPRINT(SUMMARYTABLE):   descriptive = trim(left(put(frequency,8.0)))||" ("||trim(left(put(percent,8.1)))||"%)";
+MPRINT(SUMMARYTABLE):   RUN;
+MPRINT(SUMMARYTABLE):   PROC SORT data= cat3;
+MPRINT(SUMMARYTABLE):   by education;
+MPRINT(SUMMARYTABLE):   *education;
+MPRINT(SUMMARYTABLE):   RUN;
+MPRINT(SUMMARYTABLE):   DATA cat4 (drop= education);
+MPRINT(SUMMARYTABLE):   set cat3;
+MPRINT(SUMMARYTABLE):   varname = "Highest Level of Education";
+MPRINT(SUMMARYTABLE):   *Highest Level of Education;
+MPRINT(SUMMARYTABLE):   display_cat= education;
+MPRINT(SUMMARYTABLE):   RUN;
+MPRINT(SUMMARYTABLE):   DATA added_descript;
+MPRINT(SUMMARYTABLE):   length overall $40.;
+MPRINT(SUMMARYTABLE):   length varname display_cat $200.;
+MPRINT(SUMMARYTABLE):   set cat4;
+MPRINT(SUMMARYTABLE):   Overall =" ";
+MPRINT(SUMMARYTABLE):   keep overall varname display_cat descriptive;
+MPRINT(SUMMARYTABLE):   RUN;
+MPRINT(SUMMARYTABLE):   proc append base=descriptives data=added_descript force;
+MPRINT(SUMMARYTABLE):   run;
+NOTE: PROC FREQ
+NOTE: ODS OUTPUT: ONEWAYFREQS -> WORK.CAT
+NOTE: PROC FREQ statement used.
+NOTE: DATA WORK.CAT2
+
+NOTE: Character values have been converted to numeric values at the places given by: (Line):(Column).
+NOTE: Invalid numeric data, education='College' .
+Table=Table education education=College Frequency=10 Percent=25.00 F_education=College _ERROR_=1 _N_=1
+NOTE: Invalid numeric data, education='High School' .
+Table=Table education education=High School Frequency=10 Percent=25.00 F_education=High School _ERROR_=1 _N_=2
+NOTE: Invalid numeric data, education='Masters Or Higher' .
+Table=Table education education=Masters Or Higher Frequency=10 Percent=25.00 F_education=Masters Or Higher _ERROR_=1
+_N_=3
+NOTE: Invalid numeric data, education='Some College' .
+Table=Table education education=Some College Frequency=10 Percent=25.00 F_education=Some College _ERROR_=1 _N_=4
+
+NOTE: There were 4 observations read from the data set WORK.CAT.
+NOTE: The data set WORK.CAT2 has 4 observations and 5 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.CAT3
+
+
+NOTE: There were 4 observations read from the data set WORK.CAT2.
+NOTE: The data set WORK.CAT3 has 4 observations and 2 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: PROC SORT data=WORK.CAT3
+
+NOTE: There were 4 observations read from the data set WORK.CAT3.
+NOTE: The data set WORK.CAT3 has 4 observations and 2 variables.
+NOTE: PROC SORT statement used.
+NOTE: DATA WORK.CAT4
+
+
+NOTE: There were 4 observations read from the data set WORK.CAT3.
+NOTE: The data set WORK.CAT4 has 4 observations and 3 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.ADDED_DESCRIPT
+
+
+NOTE: There were 4 observations read from the data set WORK.CAT4.
+NOTE: The data set WORK.ADDED_DESCRIPT has 4 observations and 4 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: PROC APPEND base=WORK.DESCRIPTIVES data=WORK.ADDED_DESCRIPT
+
+NOTE: Appending WORK.ADDED_DESCRIPT to WORK.DESCRIPTIVES.
+WARNING: Variable Overall has different lengths on BASE and DATA files (BASE 1 DATA 40).
+NOTE: There were 4 observations read from the data set WORK.ADDED_DESCRIPT.
+NOTE: 4 observations added.
+NOTE: The data set WORK.DESCRIPTIVES has 7 observations and 4 variables.
+312
+313        *census_tract_income;
+314
+315
+316        %summarytable(dataset=frailty.frail, vartype="categorical", varname=census_tract_income, longname=Census Tract Income, fmtname=centracin)
+SYMBOLGEN:  Macro variable VARTYPE resolves to "categorical"
+SYMBOLGEN:  Macro variable VARTYPE resolves to "categorical"
+SYMBOLGEN:  Macro variable VARTYPE resolves to "categorical"
+SYMBOLGEN:  Macro variable FMTNAME resolves to centracin
+SYMBOLGEN:  Macro variable DATASET resolves to frailty.frail
+SYMBOLGEN:  Macro variable DATASET resolves to frailty.frail
+SYMBOLGEN:  Macro variable VARNAME resolves to census_tract_income
+SYMBOLGEN:  Macro variable VARNAME resolves to census_tract_income
+SYMBOLGEN:  Macro variable VARNAME resolves to census_tract_income
+SYMBOLGEN:  Macro variable VARNAME resolves to census_tract_income
+SYMBOLGEN:  Macro variable VARNAME resolves to census_tract_income
+SYMBOLGEN:  Macro variable VARNAME resolves to census_tract_income
+SYMBOLGEN:  Macro variable FMTNAME resolves to centracin
+SYMBOLGEN:  Macro variable VARNAME resolves to census_tract_income
+SYMBOLGEN:  Macro variable FMTNAME resolves to centracin
+SYMBOLGEN:  Macro variable VARNAME resolves to census_tract_income
+SYMBOLGEN:  Macro variable VARNAME resolves to census_tract_income
+SYMBOLGEN:  Macro variable VARNAME resolves to census_tract_income
+SYMBOLGEN:  Macro variable LONGNAME resolves to Census Tract Income
+SYMBOLGEN:  Macro variable LONGNAME resolves to Census Tract Income
+SYMBOLGEN:  Macro variable VARNAME resolves to census_tract_income
+SYMBOLGEN:  Macro variable FMTNAME resolves to centracin
+SYMBOLGEN:  Macro variable VARNAME resolves to census_tract_income
+SYMBOLGEN:  Macro variable FMTNAME resolves to centracin
+SYMBOLGEN:  Macro variable VARNAME resolves to census_tract_income
+SYMBOLGEN:  Macro variable FMTNAME resolves to centracin
+MPRINT(SUMMARYTABLE):   PROC FREQ data= frailty.frail ;
+MPRINT(SUMMARYTABLE):   *frailty.frail;
+MPRINT(SUMMARYTABLE):   table census_tract_income / missing nocum;
+MPRINT(SUMMARYTABLE):   *census_tract_income;
+MPRINT(SUMMARYTABLE):   ods output OneWayFreqs=cat;
+MPRINT(SUMMARYTABLE):   RUN;
+MPRINT(SUMMARYTABLE):   DATA cat2;
+MPRINT(SUMMARYTABLE):   set cat;
+MPRINT(SUMMARYTABLE):   if census_tract_income= . then call symput ("ntot", put(frequency, best12.));
+MPRINT(SUMMARYTABLE):   RUN;
+MPRINT(SUMMARYTABLE):   DATA cat3 (keep = descriptive census_tract_income);
+MPRINT(SUMMARYTABLE):   *census_tract_income;
+MPRINT(SUMMARYTABLE):   set cat2;
+MPRINT(SUMMARYTABLE):   length descriptive $40.;
+MPRINT(SUMMARYTABLE):   format census_tract_income centracin.;
+MPRINT(SUMMARYTABLE):   *add census_tract_income centracin;
+MPRINT(SUMMARYTABLE):   descriptive = trim(left(put(frequency,8.0)))||" ("||trim(left(put(percent,8.1)))||"%)";
+MPRINT(SUMMARYTABLE):   RUN;
+MPRINT(SUMMARYTABLE):   PROC SORT data= cat3;
+MPRINT(SUMMARYTABLE):   by census_tract_income;
+MPRINT(SUMMARYTABLE):   *census_tract_income;
+MPRINT(SUMMARYTABLE):   RUN;
+MPRINT(SUMMARYTABLE):   DATA cat4 (drop= census_tract_income);
+MPRINT(SUMMARYTABLE):   set cat3;
+MPRINT(SUMMARYTABLE):   varname = "Census Tract Income";
+MPRINT(SUMMARYTABLE):   *Census Tract Income;
+MPRINT(SUMMARYTABLE):   display_cat= put(census_tract_income, centracin.);
+MPRINT(SUMMARYTABLE):   *census_tract_income + centracin;
+MPRINT(SUMMARYTABLE):   RUN;
+MPRINT(SUMMARYTABLE):   DATA added_descript;
+MPRINT(SUMMARYTABLE):   length overall $40.;
+MPRINT(SUMMARYTABLE):   length varname display_cat $200.;
+MPRINT(SUMMARYTABLE):   set cat4;
+MPRINT(SUMMARYTABLE):   Overall =" ";
+MPRINT(SUMMARYTABLE):   format census_tract_income centracin.;
+MPRINT(SUMMARYTABLE):   keep overall varname display_cat descriptive;
+MPRINT(SUMMARYTABLE):   RUN;
+MPRINT(SUMMARYTABLE):   proc append base=descriptives data=added_descript force;
+MPRINT(SUMMARYTABLE):   run;
+NOTE: PROC FREQ
+NOTE: ODS OUTPUT: ONEWAYFREQS -> WORK.CAT
+NOTE: PROC FREQ statement used.
+NOTE: DATA WORK.CAT2
+
+
+NOTE: There were 3 observations read from the data set WORK.CAT.
+NOTE: The data set WORK.CAT2 has 3 observations and 5 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.CAT3
+
+
+NOTE: There were 3 observations read from the data set WORK.CAT2.
+NOTE: The data set WORK.CAT3 has 3 observations and 2 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: PROC SORT data=WORK.CAT3
+
+NOTE: There were 3 observations read from the data set WORK.CAT3.
+NOTE: The data set WORK.CAT3 has 3 observations and 2 variables.
+NOTE: PROC SORT statement used.
+NOTE: DATA WORK.CAT4
+
+
+NOTE: There were 3 observations read from the data set WORK.CAT3.
+NOTE: The data set WORK.CAT4 has 3 observations and 3 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.ADDED_DESCRIPT
+
+NOTE: Variable census_tract_income is uninitialized.
+
+NOTE: There were 3 observations read from the data set WORK.CAT4.
+NOTE: The data set WORK.ADDED_DESCRIPT has 3 observations and 4 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: PROC APPEND base=WORK.DESCRIPTIVES data=WORK.ADDED_DESCRIPT
+
+NOTE: Appending WORK.ADDED_DESCRIPT to WORK.DESCRIPTIVES.
+WARNING: Variable Overall has different lengths on BASE and DATA files (BASE 1 DATA 40).
+NOTE: There were 3 observations read from the data set WORK.ADDED_DESCRIPT.
+NOTE: 3 observations added.
+NOTE: The data set WORK.DESCRIPTIVES has 10 observations and 4 variables.
+317
+318        *Health Related Variables
+319
+320        ;
+321
+322        data added_descript;
+323
+324
+325        *Assistive Devices;
+326
+327
+328        %summarytable(dataset=frailty.frail, vartype="categorical", varname=assist_dev, longname=Assistive Devices, fmtname="missing")
+SYMBOLGEN:  Macro variable VARTYPE resolves to "categorical"
+SYMBOLGEN:  Macro variable VARTYPE resolves to "categorical"
+SYMBOLGEN:  Macro variable VARTYPE resolves to "categorical"
+SYMBOLGEN:  Macro variable FMTNAME resolves to "missing"
+SYMBOLGEN:  Macro variable DATASET resolves to frailty.frail
+SYMBOLGEN:  Macro variable DATASET resolves to frailty.frail
+SYMBOLGEN:  Macro variable VARNAME resolves to assist_dev
+SYMBOLGEN:  Macro variable VARNAME resolves to assist_dev
+SYMBOLGEN:  Macro variable VARNAME resolves to assist_dev
+SYMBOLGEN:  Macro variable VARNAME resolves to assist_dev
+SYMBOLGEN:  Macro variable VARNAME resolves to assist_dev
+SYMBOLGEN:  Macro variable VARNAME resolves to assist_dev
+SYMBOLGEN:  Macro variable VARNAME resolves to assist_dev
+SYMBOLGEN:  Macro variable VARNAME resolves to assist_dev
+SYMBOLGEN:  Macro variable LONGNAME resolves to Assistive Devices
+SYMBOLGEN:  Macro variable LONGNAME resolves to Assistive Devices
+SYMBOLGEN:  Macro variable VARNAME resolves to assist_dev
+MPRINT(SUMMARYTABLE):   *added for cat without format;
+MPRINT(SUMMARYTABLE):   PROC FREQ data= frailty.frail ;
+MPRINT(SUMMARYTABLE):   *frailty.frail;
+MPRINT(SUMMARYTABLE):   table assist_dev / missing nocum;
+MPRINT(SUMMARYTABLE):   *assist_dev;
+MPRINT(SUMMARYTABLE):   ods output OneWayFreqs=cat;
+MPRINT(SUMMARYTABLE):   RUN;
+MPRINT(SUMMARYTABLE):   DATA cat2;
+MPRINT(SUMMARYTABLE):   set cat;
+MPRINT(SUMMARYTABLE):   if assist_dev= . then call symput ("ntot", put(frequency, best12.));
+MPRINT(SUMMARYTABLE):   RUN;
+MPRINT(SUMMARYTABLE):   DATA cat3 (keep = descriptive assist_dev);
+MPRINT(SUMMARYTABLE):   *assist_dev;
+MPRINT(SUMMARYTABLE):   set cat2;
+MPRINT(SUMMARYTABLE):   length descriptive $40.;
+MPRINT(SUMMARYTABLE):   descriptive = trim(left(put(frequency,8.0)))||" ("||trim(left(put(percent,8.1)))||"%)";
+MPRINT(SUMMARYTABLE):   RUN;
+MPRINT(SUMMARYTABLE):   PROC SORT data= cat3;
+MPRINT(SUMMARYTABLE):   by assist_dev;
+MPRINT(SUMMARYTABLE):   *assist_dev;
+MPRINT(SUMMARYTABLE):   RUN;
+MPRINT(SUMMARYTABLE):   DATA cat4 (drop= assist_dev);
+MPRINT(SUMMARYTABLE):   set cat3;
+MPRINT(SUMMARYTABLE):   varname = "Assistive Devices";
+MPRINT(SUMMARYTABLE):   *Assistive Devices;
+MPRINT(SUMMARYTABLE):   display_cat= assist_dev;
+MPRINT(SUMMARYTABLE):   RUN;
+MPRINT(SUMMARYTABLE):   DATA added_descript;
+MPRINT(SUMMARYTABLE):   length overall $40.;
+MPRINT(SUMMARYTABLE):   length varname display_cat $200.;
+MPRINT(SUMMARYTABLE):   set cat4;
+MPRINT(SUMMARYTABLE):   Overall =" ";
+MPRINT(SUMMARYTABLE):   keep overall varname display_cat descriptive;
+MPRINT(SUMMARYTABLE):   RUN;
+MPRINT(SUMMARYTABLE):   proc append base=descriptives data=added_descript force;
+MPRINT(SUMMARYTABLE):   run;
+NOTE: DATA WORK.ADDED_DESCRIPT
+
+
+NOTE: The data set WORK.ADDED_DESCRIPT has 1 observations and 0 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: PROC FREQ
+NOTE: ODS OUTPUT: ONEWAYFREQS -> WORK.CAT
+NOTE: PROC FREQ statement used.
+NOTE: DATA WORK.CAT2
+
+NOTE: Character values have been converted to numeric values at the places given by: (Line):(Column).
+NOTE: Invalid numeric data, assist_dev='Cane' .
+Table=Table assist_dev assist_dev=Cane Frequency=10 Percent=25.00 F_assist_dev=Cane _ERROR_=1 _N_=1
+NOTE: Invalid numeric data, assist_dev='None' .
+Table=Table assist_dev assist_dev=None Frequency=10 Percent=25.00 F_assist_dev=None _ERROR_=1 _N_=2
+NOTE: Invalid numeric data, assist_dev='Other/Scoote' .
+Table=Table assist_dev assist_dev=Other/Scoote Frequency=10 Percent=25.00 F_assist_dev=Other/Scoote _ERROR_=1 _N_=3
+NOTE: Invalid numeric data, assist_dev='Walker' .
+Table=Table assist_dev assist_dev=Walker Frequency=10 Percent=25.00 F_assist_dev=Walker _ERROR_=1 _N_=4
+
+NOTE: There were 4 observations read from the data set WORK.CAT.
+NOTE: The data set WORK.CAT2 has 4 observations and 5 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.CAT3
+
+
+NOTE: There were 4 observations read from the data set WORK.CAT2.
+NOTE: The data set WORK.CAT3 has 4 observations and 2 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: PROC SORT data=WORK.CAT3
+
+NOTE: There were 4 observations read from the data set WORK.CAT3.
+NOTE: The data set WORK.CAT3 has 4 observations and 2 variables.
+NOTE: PROC SORT statement used.
+NOTE: DATA WORK.CAT4
+
+
+NOTE: There were 4 observations read from the data set WORK.CAT3.
+NOTE: The data set WORK.CAT4 has 4 observations and 3 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.ADDED_DESCRIPT
+
+
+NOTE: There were 4 observations read from the data set WORK.CAT4.
+NOTE: The data set WORK.ADDED_DESCRIPT has 4 observations and 4 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: PROC APPEND base=WORK.DESCRIPTIVES data=WORK.ADDED_DESCRIPT
+
+NOTE: Appending WORK.ADDED_DESCRIPT to WORK.DESCRIPTIVES.
+WARNING: Variable Overall has different lengths on BASE and DATA files (BASE 1 DATA 40).
+NOTE: There were 4 observations read from the data set WORK.ADDED_DESCRIPT.
+NOTE: 4 observations added.
+NOTE: The data set WORK.DESCRIPTIVES has 14 observations and 4 variables.
+329
+330
+331        *Frailty Category;
+332
+333
+334        %summarytable(dataset=frailty.frail, vartype="categorical", varname=frailty_category, longname=Frailty Category Baseline, fmtname="missing")
+SYMBOLGEN:  Macro variable VARTYPE resolves to "categorical"
+SYMBOLGEN:  Macro variable VARTYPE resolves to "categorical"
+SYMBOLGEN:  Macro variable VARTYPE resolves to "categorical"
+SYMBOLGEN:  Macro variable FMTNAME resolves to "missing"
+SYMBOLGEN:  Macro variable DATASET resolves to frailty.frail
+SYMBOLGEN:  Macro variable DATASET resolves to frailty.frail
+SYMBOLGEN:  Macro variable VARNAME resolves to frailty_category
+SYMBOLGEN:  Macro variable VARNAME resolves to frailty_category
+SYMBOLGEN:  Macro variable VARNAME resolves to frailty_category
+SYMBOLGEN:  Macro variable VARNAME resolves to frailty_category
+SYMBOLGEN:  Macro variable VARNAME resolves to frailty_category
+SYMBOLGEN:  Macro variable VARNAME resolves to frailty_category
+SYMBOLGEN:  Macro variable VARNAME resolves to frailty_category
+SYMBOLGEN:  Macro variable VARNAME resolves to frailty_category
+SYMBOLGEN:  Macro variable LONGNAME resolves to Frailty Category Baseline
+SYMBOLGEN:  Macro variable LONGNAME resolves to Frailty Category Baseline
+SYMBOLGEN:  Macro variable VARNAME resolves to frailty_category
+MPRINT(SUMMARYTABLE):   *added for cat without format;
+MPRINT(SUMMARYTABLE):   PROC FREQ data= frailty.frail ;
+MPRINT(SUMMARYTABLE):   *frailty.frail;
+MPRINT(SUMMARYTABLE):   table frailty_category / missing nocum;
+MPRINT(SUMMARYTABLE):   *frailty_category;
+MPRINT(SUMMARYTABLE):   ods output OneWayFreqs=cat;
+MPRINT(SUMMARYTABLE):   RUN;
+MPRINT(SUMMARYTABLE):   DATA cat2;
+MPRINT(SUMMARYTABLE):   set cat;
+MPRINT(SUMMARYTABLE):   if frailty_category= . then call symput ("ntot", put(frequency, best12.));
+MPRINT(SUMMARYTABLE):   RUN;
+MPRINT(SUMMARYTABLE):   DATA cat3 (keep = descriptive frailty_category);
+MPRINT(SUMMARYTABLE):   *frailty_category;
+MPRINT(SUMMARYTABLE):   set cat2;
+MPRINT(SUMMARYTABLE):   length descriptive $40.;
+MPRINT(SUMMARYTABLE):   descriptive = trim(left(put(frequency,8.0)))||" ("||trim(left(put(percent,8.1)))||"%)";
+MPRINT(SUMMARYTABLE):   RUN;
+MPRINT(SUMMARYTABLE):   PROC SORT data= cat3;
+MPRINT(SUMMARYTABLE):   by frailty_category;
+MPRINT(SUMMARYTABLE):   *frailty_category;
+MPRINT(SUMMARYTABLE):   RUN;
+MPRINT(SUMMARYTABLE):   DATA cat4 (drop= frailty_category);
+MPRINT(SUMMARYTABLE):   set cat3;
+MPRINT(SUMMARYTABLE):   varname = "Frailty Category Baseline";
+MPRINT(SUMMARYTABLE):   *Frailty Category Baseline;
+MPRINT(SUMMARYTABLE):   display_cat= frailty_category;
+MPRINT(SUMMARYTABLE):   RUN;
+MPRINT(SUMMARYTABLE):   DATA added_descript;
+MPRINT(SUMMARYTABLE):   length overall $40.;
+MPRINT(SUMMARYTABLE):   length varname display_cat $200.;
+MPRINT(SUMMARYTABLE):   set cat4;
+MPRINT(SUMMARYTABLE):   Overall =" ";
+MPRINT(SUMMARYTABLE):   keep overall varname display_cat descriptive;
+MPRINT(SUMMARYTABLE):   RUN;
+MPRINT(SUMMARYTABLE):   proc append base=descriptives data=added_descript force;
+MPRINT(SUMMARYTABLE):   run;
+NOTE: PROC FREQ
+NOTE: ODS OUTPUT: ONEWAYFREQS -> WORK.CAT
+NOTE: PROC FREQ statement used.
+NOTE: DATA WORK.CAT2
+
+NOTE: Character values have been converted to numeric values at the places given by: (Line):(Column).
+NOTE: Invalid numeric data, frailty_category='Frail' .
+Table=Table frailty_category frailty_category=Frail Frequency=13 Percent=32.50 F_frailty_category=Frail _ERROR_=1 _N_=1
+NOTE: Invalid numeric data, frailty_category='Non-Frail' .
+Table=Table frailty_category frailty_category=Non-Frail Frequency=13 Percent=32.50 F_frailty_category=Non-Frail
+_ERROR_=1 _N_=2
+NOTE: Invalid numeric data, frailty_category='Pre-Frail' .
+Table=Table frailty_category frailty_category=Pre-Frail Frequency=14 Percent=35.00 F_frailty_category=Pre-Frail
+_ERROR_=1 _N_=3
+
+NOTE: There were 3 observations read from the data set WORK.CAT.
+NOTE: The data set WORK.CAT2 has 3 observations and 5 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.CAT3
+
+
+NOTE: There were 3 observations read from the data set WORK.CAT2.
+NOTE: The data set WORK.CAT3 has 3 observations and 2 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: PROC SORT data=WORK.CAT3
+
+NOTE: There were 3 observations read from the data set WORK.CAT3.
+NOTE: The data set WORK.CAT3 has 3 observations and 2 variables.
+NOTE: PROC SORT statement used.
+NOTE: DATA WORK.CAT4
+
+
+NOTE: There were 3 observations read from the data set WORK.CAT3.
+NOTE: The data set WORK.CAT4 has 3 observations and 3 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.ADDED_DESCRIPT
+
+
+NOTE: There were 3 observations read from the data set WORK.CAT4.
+NOTE: The data set WORK.ADDED_DESCRIPT has 3 observations and 4 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: PROC APPEND base=WORK.DESCRIPTIVES data=WORK.ADDED_DESCRIPT
+
+NOTE: Appending WORK.ADDED_DESCRIPT to WORK.DESCRIPTIVES.
+WARNING: Variable Overall has different lengths on BASE and DATA files (BASE 1 DATA 40).
+NOTE: There were 3 observations read from the data set WORK.ADDED_DESCRIPT.
+NOTE: 3 observations added.
+NOTE: The data set WORK.DESCRIPTIVES has 17 observations and 4 variables.
+335
+336
+337        *Frailty Score;
+338
+339
+340        %summarytable(dataset=frailty.frail, vartype="continuous", varname=frailty_score, longname=Frailty Score Baseline)
+SYMBOLGEN:  Macro variable VARTYPE resolves to "continuous"
+SYMBOLGEN:  Macro variable VARTYPE resolves to "continuous"
+SYMBOLGEN:  Macro variable VARTYPE resolves to "continuous"
+SYMBOLGEN:  Macro variable DATASET resolves to frailty.frail
+SYMBOLGEN:  Macro variable DATASET resolves to frailty.frail
+SYMBOLGEN:  Macro variable VARNAME resolves to frailty_score
+SYMBOLGEN:  Macro variable VARNAME resolves to frailty_score
+SYMBOLGEN:  Macro variable VARNAME resolves to frailty_score
+SYMBOLGEN:  Macro variable VARNAME resolves to frailty_score
+SYMBOLGEN:  Macro variable VARNAME resolves to frailty_score
+SYMBOLGEN:  Macro variable VARNAME resolves to frailty_score
+SYMBOLGEN:  Macro variable VARNAME resolves to frailty_score
+SYMBOLGEN:  Macro variable VARNAME resolves to frailty_score
+SYMBOLGEN:  Macro variable VARNAME resolves to frailty_score
+SYMBOLGEN:  Macro variable VARNAME resolves to frailty_score
+SYMBOLGEN:  Macro variable LONGNAME resolves to Frailty Score Baseline
+SYMBOLGEN:  Macro variable LONGNAME resolves to Frailty Score Baseline
+SYMBOLGEN:  Macro variable LONGNAME resolves to Frailty Score Baseline
+MPRINT(SUMMARYTABLE):   PROC MEANS data=frailty.frail mean std noprint;
+MPRINT(SUMMARYTABLE):   *frailty.frail;
+MPRINT(SUMMARYTABLE):   var frailty_score;
+MPRINT(SUMMARYTABLE):   *frailty_score;
+MPRINT(SUMMARYTABLE):   output out=continuous_frailty_score mean=avg std=std;
+MPRINT(SUMMARYTABLE):   *continuous_frailty_score;
+MPRINT(SUMMARYTABLE):   RUN;
+MPRINT(SUMMARYTABLE):   DATA continuous_frailty_score_2(keep=Descriptive Overall);
+MPRINT(SUMMARYTABLE):   *continuous_frailty_score_2;
+MPRINT(SUMMARYTABLE):   set continuous_frailty_score;
+MPRINT(SUMMARYTABLE):   *continuous_frailty_score;
+MPRINT(SUMMARYTABLE):   length descriptive $40.;
+MPRINT(SUMMARYTABLE):   Overall = " ";
+MPRINT(SUMMARYTABLE):   descriptive=trim(left(put(avg, 8.2)))||" ("||trim(left(put(std, 8.2)))||")";
+MPRINT(SUMMARYTABLE):   RUN;
+MPRINT(SUMMARYTABLE):   DATA added_descript;
+MPRINT(SUMMARYTABLE):   length varname display_cat $200.;
+MPRINT(SUMMARYTABLE):   *frailty_score;
+MPRINT(SUMMARYTABLE):   set continuous_frailty_score_2;
+MPRINT(SUMMARYTABLE):   *Frailty Score Baseline_2;
+MPRINT(SUMMARYTABLE):   display_cat="Mean (SD)";
+MPRINT(SUMMARYTABLE):   varname= "Frailty Score Baseline";
+MPRINT(SUMMARYTABLE):   *Frailty Score Baseline;
+MPRINT(SUMMARYTABLE):   overall=" ";
+MPRINT(SUMMARYTABLE):   keep overall varname display_cat descriptive;
+MPRINT(SUMMARYTABLE):   RUN;
+MPRINT(SUMMARYTABLE):   proc append base=descriptives data=added_descript force;
+MPRINT(SUMMARYTABLE):   run;
+NOTE: PROC MEANS
+NOTE: Output dataset WORK.CONTINUOUS_FRAILTY_SCORE has 1 observations and 4 variables.
+NOTE: PROC MEANS statement used.
+NOTE: DATA WORK.CONTINUOUS_FRAILTY_SCORE_2
+
+
+NOTE: There were 1 observations read from the data set WORK.CONTINUOUS_FRAILTY_SCORE.
+NOTE: The data set WORK.CONTINUOUS_FRAILTY_SCORE_2 has 1 observations and 2 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.ADDED_DESCRIPT
+
+
+NOTE: There were 1 observations read from the data set WORK.CONTINUOUS_FRAILTY_SCORE_2.
+NOTE: The data set WORK.ADDED_DESCRIPT has 1 observations and 4 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: PROC APPEND base=WORK.DESCRIPTIVES data=WORK.ADDED_DESCRIPT
+
+NOTE: Appending WORK.ADDED_DESCRIPT to WORK.DESCRIPTIVES.
+NOTE: There were 1 observations read from the data set WORK.ADDED_DESCRIPT.
+NOTE: 1 observations added.
+NOTE: The data set WORK.DESCRIPTIVES has 18 observations and 4 variables.
+341
+342
+343        *Health Conditions;
+344
+345
+346        %summarytable(dataset=frailty.frail, vartype="ordinal", varname=health_conditions, longname=Other Health Conditions)
+SYMBOLGEN:  Macro variable VARTYPE resolves to "ordinal"
+SYMBOLGEN:  Macro variable VARTYPE resolves to "ordinal"
+SYMBOLGEN:  Macro variable VARTYPE resolves to "ordinal"
+SYMBOLGEN:  Macro variable DATASET resolves to frailty.frail
+SYMBOLGEN:  Macro variable VARNAME resolves to health_conditions
+SYMBOLGEN:  Macro variable VARNAME resolves to health_conditions
+SYMBOLGEN:  Macro variable VARNAME resolves to health_conditions
+SYMBOLGEN:  Macro variable VARNAME resolves to health_conditions
+SYMBOLGEN:  Macro variable VARNAME resolves to health_conditions
+SYMBOLGEN:  Macro variable LONGNAME resolves to Other Health Conditions
+MPRINT(SUMMARYTABLE):   PROC MEANS data=frailty.frail median p25 p75 noprint;
+MPRINT(SUMMARYTABLE):   var health_conditions ;
+MPRINT(SUMMARYTABLE):   output out=continuous_health_conditions median=med p25=p25 p75=p75;
+MPRINT(SUMMARYTABLE):   RUN;
+MPRINT(SUMMARYTABLE):   DATA continuous_health_conditions_2 (keep= Descriptive Overall);
+MPRINT(SUMMARYTABLE):   set continuous_health_conditions;
+MPRINT(SUMMARYTABLE):   length descriptive $40.;
+MPRINT(SUMMARYTABLE):   Overall=" ";
+MPRINT(SUMMARYTABLE):   descriptive=trim(left(put(med,8.0)))||" ("||trim(left(put(p25,8.1)))||" - "||trim(left(put(p75,8.1)))||")";
+MPRINT(SUMMARYTABLE):   RUN;
+MPRINT(SUMMARYTABLE):   DATA added_descript;
+MPRINT(SUMMARYTABLE):   length Overall $40.;
+MPRINT(SUMMARYTABLE):   length varname display_cat $200.;
+MPRINT(SUMMARYTABLE):   set continuous_health_conditions_2;
+MPRINT(SUMMARYTABLE):   Overall = _999;
+MPRINT(SUMMARYTABLE):   display_cat = "Median (IQR)";
+MPRINT(SUMMARYTABLE):   varname = "Other Health Conditions";
+MPRINT(SUMMARYTABLE):   keep Overall varname display_cat descriptive;
+MPRINT(SUMMARYTABLE):   RUN;
+MPRINT(SUMMARYTABLE):   proc append base=descriptives data=added_descript force;
+MPRINT(SUMMARYTABLE):   run;
+NOTE: PROC MEANS
+NOTE: Output dataset WORK.CONTINUOUS_HEALTH_CONDITIONS has 1 observations and 5 variables.
+NOTE: PROC MEANS statement used.
+NOTE: DATA WORK.CONTINUOUS_HEALTH_CONDITIONS_2
+
+
+NOTE: There were 1 observations read from the data set WORK.CONTINUOUS_HEALTH_CONDITIONS.
+NOTE: The data set WORK.CONTINUOUS_HEALTH_CONDITIONS_2 has 1 observations and 2 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.ADDED_DESCRIPT
+
+NOTE: Variable _999 is uninitialized.
+
+NOTE: There were 1 observations read from the data set WORK.CONTINUOUS_HEALTH_CONDITIONS_2.
+NOTE: The data set WORK.ADDED_DESCRIPT has 1 observations and 4 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: PROC APPEND base=WORK.DESCRIPTIVES data=WORK.ADDED_DESCRIPT
+
+NOTE: Appending WORK.ADDED_DESCRIPT to WORK.DESCRIPTIVES.
+WARNING: Variable Overall has different lengths on BASE and DATA files (BASE 1 DATA 40).
+NOTE: There were 1 observations read from the data set WORK.ADDED_DESCRIPT.
+NOTE: 1 observations added.
+NOTE: The data set WORK.DESCRIPTIVES has 19 observations and 4 variables.
+347
+348
+349        *Pain Rating (Scale of 1 to 10: average 7 days prior to baseline assessment);
+350
+351
+352        %summarytable(dataset=frailty.frail, vartype="ordinal", varname=avg_pain_rating, longname=Average Pain Rating)
+SYMBOLGEN:  Macro variable VARTYPE resolves to "ordinal"
+SYMBOLGEN:  Macro variable VARTYPE resolves to "ordinal"
+SYMBOLGEN:  Macro variable VARTYPE resolves to "ordinal"
+SYMBOLGEN:  Macro variable DATASET resolves to frailty.frail
+SYMBOLGEN:  Macro variable VARNAME resolves to avg_pain_rating
+SYMBOLGEN:  Macro variable VARNAME resolves to avg_pain_rating
+SYMBOLGEN:  Macro variable VARNAME resolves to avg_pain_rating
+SYMBOLGEN:  Macro variable VARNAME resolves to avg_pain_rating
+SYMBOLGEN:  Macro variable VARNAME resolves to avg_pain_rating
+SYMBOLGEN:  Macro variable LONGNAME resolves to Average Pain Rating
+MPRINT(SUMMARYTABLE):   PROC MEANS data=frailty.frail median p25 p75 noprint;
+MPRINT(SUMMARYTABLE):   var avg_pain_rating ;
+MPRINT(SUMMARYTABLE):   output out=continuous_avg_pain_rating median=med p25=p25 p75=p75;
+MPRINT(SUMMARYTABLE):   RUN;
+MPRINT(SUMMARYTABLE):   DATA continuous_avg_pain_rating_2 (keep= Descriptive Overall);
+MPRINT(SUMMARYTABLE):   set continuous_avg_pain_rating;
+MPRINT(SUMMARYTABLE):   length descriptive $40.;
+MPRINT(SUMMARYTABLE):   Overall=" ";
+MPRINT(SUMMARYTABLE):   descriptive=trim(left(put(med,8.0)))||" ("||trim(left(put(p25,8.1)))||" - "||trim(left(put(p75,8.1)))||")";
+MPRINT(SUMMARYTABLE):   RUN;
+MPRINT(SUMMARYTABLE):   DATA added_descript;
+MPRINT(SUMMARYTABLE):   length Overall $40.;
+MPRINT(SUMMARYTABLE):   length varname display_cat $200.;
+MPRINT(SUMMARYTABLE):   set continuous_avg_pain_rating_2;
+MPRINT(SUMMARYTABLE):   Overall = _999;
+MPRINT(SUMMARYTABLE):   display_cat = "Median (IQR)";
+MPRINT(SUMMARYTABLE):   varname = "Average Pain Rating";
+MPRINT(SUMMARYTABLE):   keep Overall varname display_cat descriptive;
+MPRINT(SUMMARYTABLE):   RUN;
+MPRINT(SUMMARYTABLE):   proc append base=descriptives data=added_descript force;
+MPRINT(SUMMARYTABLE):   run;
+NOTE: PROC MEANS
+NOTE: Output dataset WORK.CONTINUOUS_AVG_PAIN_RATING has 1 observations and 5 variables.
+NOTE: PROC MEANS statement used.
+NOTE: DATA WORK.CONTINUOUS_AVG_PAIN_RATING_2
+
+
+NOTE: There were 1 observations read from the data set WORK.CONTINUOUS_AVG_PAIN_RATING.
+NOTE: The data set WORK.CONTINUOUS_AVG_PAIN_RATING_2 has 1 observations and 2 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.ADDED_DESCRIPT
+
+NOTE: Variable _999 is uninitialized.
+
+NOTE: There were 1 observations read from the data set WORK.CONTINUOUS_AVG_PAIN_RATING_2.
+NOTE: The data set WORK.ADDED_DESCRIPT has 1 observations and 4 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: PROC APPEND base=WORK.DESCRIPTIVES data=WORK.ADDED_DESCRIPT
+
+NOTE: Appending WORK.ADDED_DESCRIPT to WORK.DESCRIPTIVES.
+WARNING: Variable Overall has different lengths on BASE and DATA files (BASE 1 DATA 40).
+NOTE: There were 1 observations read from the data set WORK.ADDED_DESCRIPT.
+NOTE: 1 observations added.
+NOTE: The data set WORK.DESCRIPTIVES has 20 observations and 4 variables.
+353
+354
+355        *Environmental Variables
+356
+357        ;
+358
+359        *Daylight (minutes)(7 day average prior to baseline assessment);
+360
+361
+362        %summarytable(dataset=frailty.frail, vartype="continuous", varname=daylight, longname=Daylight (minutes))
+SYMBOLGEN:  Macro variable VARTYPE resolves to "continuous"
+SYMBOLGEN:  Macro variable VARTYPE resolves to "continuous"
+SYMBOLGEN:  Macro variable VARTYPE resolves to "continuous"
+SYMBOLGEN:  Macro variable DATASET resolves to frailty.frail
+SYMBOLGEN:  Macro variable DATASET resolves to frailty.frail
+SYMBOLGEN:  Macro variable VARNAME resolves to daylight
+SYMBOLGEN:  Macro variable VARNAME resolves to daylight
+SYMBOLGEN:  Macro variable VARNAME resolves to daylight
+SYMBOLGEN:  Macro variable VARNAME resolves to daylight
+SYMBOLGEN:  Macro variable VARNAME resolves to daylight
+SYMBOLGEN:  Macro variable VARNAME resolves to daylight
+SYMBOLGEN:  Macro variable VARNAME resolves to daylight
+SYMBOLGEN:  Macro variable VARNAME resolves to daylight
+SYMBOLGEN:  Macro variable VARNAME resolves to daylight
+SYMBOLGEN:  Macro variable VARNAME resolves to daylight
+SYMBOLGEN:  Macro variable LONGNAME resolves to Daylight (minutes)
+SYMBOLGEN:  Macro variable LONGNAME resolves to Daylight (minutes)
+SYMBOLGEN:  Macro variable LONGNAME resolves to Daylight (minutes)
+MPRINT(SUMMARYTABLE):   PROC MEANS data=frailty.frail mean std noprint;
+MPRINT(SUMMARYTABLE):   *frailty.frail;
+MPRINT(SUMMARYTABLE):   var daylight;
+MPRINT(SUMMARYTABLE):   *daylight;
+MPRINT(SUMMARYTABLE):   output out=continuous_daylight mean=avg std=std;
+MPRINT(SUMMARYTABLE):   *continuous_daylight;
+MPRINT(SUMMARYTABLE):   RUN;
+MPRINT(SUMMARYTABLE):   DATA continuous_daylight_2(keep=Descriptive Overall);
+MPRINT(SUMMARYTABLE):   *continuous_daylight_2;
+MPRINT(SUMMARYTABLE):   set continuous_daylight;
+MPRINT(SUMMARYTABLE):   *continuous_daylight;
+MPRINT(SUMMARYTABLE):   length descriptive $40.;
+MPRINT(SUMMARYTABLE):   Overall = " ";
+MPRINT(SUMMARYTABLE):   descriptive=trim(left(put(avg, 8.2)))||" ("||trim(left(put(std, 8.2)))||")";
+MPRINT(SUMMARYTABLE):   RUN;
+MPRINT(SUMMARYTABLE):   DATA added_descript;
+MPRINT(SUMMARYTABLE):   length varname display_cat $200.;
+MPRINT(SUMMARYTABLE):   *daylight;
+MPRINT(SUMMARYTABLE):   set continuous_daylight_2;
+MPRINT(SUMMARYTABLE):   *Daylight (minutes)_2;
+MPRINT(SUMMARYTABLE):   display_cat="Mean (SD)";
+MPRINT(SUMMARYTABLE):   varname= "Daylight (minutes)";
+MPRINT(SUMMARYTABLE):   *Daylight (minutes);
+MPRINT(SUMMARYTABLE):   overall=" ";
+MPRINT(SUMMARYTABLE):   keep overall varname display_cat descriptive;
+MPRINT(SUMMARYTABLE):   RUN;
+MPRINT(SUMMARYTABLE):   proc append base=descriptives data=added_descript force;
+MPRINT(SUMMARYTABLE):   run;
+NOTE: PROC MEANS
+NOTE: Output dataset WORK.CONTINUOUS_DAYLIGHT has 1 observations and 4 variables.
+NOTE: PROC MEANS statement used.
+NOTE: DATA WORK.CONTINUOUS_DAYLIGHT_2
+
+
+NOTE: There were 1 observations read from the data set WORK.CONTINUOUS_DAYLIGHT.
+NOTE: The data set WORK.CONTINUOUS_DAYLIGHT_2 has 1 observations and 2 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.ADDED_DESCRIPT
+
+
+NOTE: There were 1 observations read from the data set WORK.CONTINUOUS_DAYLIGHT_2.
+NOTE: The data set WORK.ADDED_DESCRIPT has 1 observations and 4 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: PROC APPEND base=WORK.DESCRIPTIVES data=WORK.ADDED_DESCRIPT
+
+NOTE: Appending WORK.ADDED_DESCRIPT to WORK.DESCRIPTIVES.
+NOTE: There were 1 observations read from the data set WORK.ADDED_DESCRIPT.
+NOTE: 1 observations added.
+NOTE: The data set WORK.DESCRIPTIVES has 21 observations and 4 variables.
+363
+364
+365        *Precipitation (inches) (7 days prior to baseline assessment);
+366
+367
+368        %summarytable(dataset=frailty.frail, vartype="continuous", varname=rain, longname=Precipitation (inches))
+SYMBOLGEN:  Macro variable VARTYPE resolves to "continuous"
+SYMBOLGEN:  Macro variable VARTYPE resolves to "continuous"
+SYMBOLGEN:  Macro variable VARTYPE resolves to "continuous"
+SYMBOLGEN:  Macro variable DATASET resolves to frailty.frail
+SYMBOLGEN:  Macro variable DATASET resolves to frailty.frail
+SYMBOLGEN:  Macro variable VARNAME resolves to rain
+SYMBOLGEN:  Macro variable VARNAME resolves to rain
+SYMBOLGEN:  Macro variable VARNAME resolves to rain
+SYMBOLGEN:  Macro variable VARNAME resolves to rain
+SYMBOLGEN:  Macro variable VARNAME resolves to rain
+SYMBOLGEN:  Macro variable VARNAME resolves to rain
+SYMBOLGEN:  Macro variable VARNAME resolves to rain
+SYMBOLGEN:  Macro variable VARNAME resolves to rain
+SYMBOLGEN:  Macro variable VARNAME resolves to rain
+SYMBOLGEN:  Macro variable VARNAME resolves to rain
+SYMBOLGEN:  Macro variable LONGNAME resolves to Precipitation (inches)
+SYMBOLGEN:  Macro variable LONGNAME resolves to Precipitation (inches)
+SYMBOLGEN:  Macro variable LONGNAME resolves to Precipitation (inches)
+MPRINT(SUMMARYTABLE):   PROC MEANS data=frailty.frail mean std noprint;
+MPRINT(SUMMARYTABLE):   *frailty.frail;
+MPRINT(SUMMARYTABLE):   var rain;
+MPRINT(SUMMARYTABLE):   *rain;
+MPRINT(SUMMARYTABLE):   output out=continuous_rain mean=avg std=std;
+MPRINT(SUMMARYTABLE):   *continuous_rain;
+MPRINT(SUMMARYTABLE):   RUN;
+MPRINT(SUMMARYTABLE):   DATA continuous_rain_2(keep=Descriptive Overall);
+MPRINT(SUMMARYTABLE):   *continuous_rain_2;
+MPRINT(SUMMARYTABLE):   set continuous_rain;
+MPRINT(SUMMARYTABLE):   *continuous_rain;
+MPRINT(SUMMARYTABLE):   length descriptive $40.;
+MPRINT(SUMMARYTABLE):   Overall = " ";
+MPRINT(SUMMARYTABLE):   descriptive=trim(left(put(avg, 8.2)))||" ("||trim(left(put(std, 8.2)))||")";
+MPRINT(SUMMARYTABLE):   RUN;
+MPRINT(SUMMARYTABLE):   DATA added_descript;
+MPRINT(SUMMARYTABLE):   length varname display_cat $200.;
+MPRINT(SUMMARYTABLE):   *rain;
+MPRINT(SUMMARYTABLE):   set continuous_rain_2;
+MPRINT(SUMMARYTABLE):   *Precipitation (inches)_2;
+MPRINT(SUMMARYTABLE):   display_cat="Mean (SD)";
+MPRINT(SUMMARYTABLE):   varname= "Precipitation (inches)";
+MPRINT(SUMMARYTABLE):   *Precipitation (inches);
+MPRINT(SUMMARYTABLE):   overall=" ";
+MPRINT(SUMMARYTABLE):   keep overall varname display_cat descriptive;
+MPRINT(SUMMARYTABLE):   RUN;
+MPRINT(SUMMARYTABLE):   proc append base=descriptives data=added_descript force;
+MPRINT(SUMMARYTABLE):   run;
+NOTE: PROC MEANS
+NOTE: Output dataset WORK.CONTINUOUS_RAIN has 1 observations and 4 variables.
+NOTE: PROC MEANS statement used.
+NOTE: DATA WORK.CONTINUOUS_RAIN_2
+
+
+NOTE: There were 1 observations read from the data set WORK.CONTINUOUS_RAIN.
+NOTE: The data set WORK.CONTINUOUS_RAIN_2 has 1 observations and 2 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.ADDED_DESCRIPT
+
+
+NOTE: There were 1 observations read from the data set WORK.CONTINUOUS_RAIN_2.
+NOTE: The data set WORK.ADDED_DESCRIPT has 1 observations and 4 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: PROC APPEND base=WORK.DESCRIPTIVES data=WORK.ADDED_DESCRIPT
+
+NOTE: Appending WORK.ADDED_DESCRIPT to WORK.DESCRIPTIVES.
+NOTE: There were 1 observations read from the data set WORK.ADDED_DESCRIPT.
+NOTE: 1 observations added.
+NOTE: The data set WORK.DESCRIPTIVES has 22 observations and 4 variables.
+369
+370
+371        *Temperature (degrees Fahrenheit);
+372
+373
+374        %summarytable(dataset=frailty.frail, vartype="continuous", varname=temp, longname=Temperature (degrees Fahrenheit))
+SYMBOLGEN:  Macro variable VARTYPE resolves to "continuous"
+SYMBOLGEN:  Macro variable VARTYPE resolves to "continuous"
+SYMBOLGEN:  Macro variable VARTYPE resolves to "continuous"
+SYMBOLGEN:  Macro variable DATASET resolves to frailty.frail
+SYMBOLGEN:  Macro variable DATASET resolves to frailty.frail
+SYMBOLGEN:  Macro variable VARNAME resolves to temp
+SYMBOLGEN:  Macro variable VARNAME resolves to temp
+SYMBOLGEN:  Macro variable VARNAME resolves to temp
+SYMBOLGEN:  Macro variable VARNAME resolves to temp
+SYMBOLGEN:  Macro variable VARNAME resolves to temp
+SYMBOLGEN:  Macro variable VARNAME resolves to temp
+SYMBOLGEN:  Macro variable VARNAME resolves to temp
+SYMBOLGEN:  Macro variable VARNAME resolves to temp
+SYMBOLGEN:  Macro variable VARNAME resolves to temp
+SYMBOLGEN:  Macro variable VARNAME resolves to temp
+SYMBOLGEN:  Macro variable LONGNAME resolves to Temperature (degrees Fahrenheit)
+SYMBOLGEN:  Macro variable LONGNAME resolves to Temperature (degrees Fahrenheit)
+SYMBOLGEN:  Macro variable LONGNAME resolves to Temperature (degrees Fahrenheit)
+MPRINT(SUMMARYTABLE):   PROC MEANS data=frailty.frail mean std noprint;
+MPRINT(SUMMARYTABLE):   *frailty.frail;
+MPRINT(SUMMARYTABLE):   var temp;
+MPRINT(SUMMARYTABLE):   *temp;
+MPRINT(SUMMARYTABLE):   output out=continuous_temp mean=avg std=std;
+MPRINT(SUMMARYTABLE):   *continuous_temp;
+MPRINT(SUMMARYTABLE):   RUN;
+MPRINT(SUMMARYTABLE):   DATA continuous_temp_2(keep=Descriptive Overall);
+MPRINT(SUMMARYTABLE):   *continuous_temp_2;
+MPRINT(SUMMARYTABLE):   set continuous_temp;
+MPRINT(SUMMARYTABLE):   *continuous_temp;
+MPRINT(SUMMARYTABLE):   length descriptive $40.;
+MPRINT(SUMMARYTABLE):   Overall = " ";
+MPRINT(SUMMARYTABLE):   descriptive=trim(left(put(avg, 8.2)))||" ("||trim(left(put(std, 8.2)))||")";
+MPRINT(SUMMARYTABLE):   RUN;
+MPRINT(SUMMARYTABLE):   DATA added_descript;
+MPRINT(SUMMARYTABLE):   length varname display_cat $200.;
+MPRINT(SUMMARYTABLE):   *temp;
+MPRINT(SUMMARYTABLE):   set continuous_temp_2;
+MPRINT(SUMMARYTABLE):   *Temperature (degrees Fahrenheit)_2;
+MPRINT(SUMMARYTABLE):   display_cat="Mean (SD)";
+MPRINT(SUMMARYTABLE):   varname= "Temperature (degrees Fahrenheit)";
+MPRINT(SUMMARYTABLE):   *Temperature (degrees Fahrenheit);
+MPRINT(SUMMARYTABLE):   overall=" ";
+MPRINT(SUMMARYTABLE):   keep overall varname display_cat descriptive;
+MPRINT(SUMMARYTABLE):   RUN;
+MPRINT(SUMMARYTABLE):   proc append base=descriptives data=added_descript force;
+MPRINT(SUMMARYTABLE):   run;
+NOTE: PROC MEANS
+NOTE: Output dataset WORK.CONTINUOUS_TEMP has 1 observations and 4 variables.
+NOTE: PROC MEANS statement used.
+NOTE: DATA WORK.CONTINUOUS_TEMP_2
+
+
+NOTE: There were 1 observations read from the data set WORK.CONTINUOUS_TEMP.
+NOTE: The data set WORK.CONTINUOUS_TEMP_2 has 1 observations and 2 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.ADDED_DESCRIPT
+
+
+NOTE: There were 1 observations read from the data set WORK.CONTINUOUS_TEMP_2.
+NOTE: The data set WORK.ADDED_DESCRIPT has 1 observations and 4 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: PROC APPEND base=WORK.DESCRIPTIVES data=WORK.ADDED_DESCRIPT
+
+NOTE: Appending WORK.ADDED_DESCRIPT to WORK.DESCRIPTIVES.
+NOTE: There were 1 observations read from the data set WORK.ADDED_DESCRIPT.
+NOTE: 1 observations added.
+NOTE: The data set WORK.DESCRIPTIVES has 23 observations and 4 variables.
+375
+376
+377        *Center related variables
+378
+379        ;
+380
+381        *aesthetics and social (scale by score);
+382
+383
+384        %summarytable(dataset=frailty.frail, vartype="continuous", varname=a_s, longname=Aesthetics and Social, fmtname="missing")
+SYMBOLGEN:  Macro variable VARTYPE resolves to "continuous"
+SYMBOLGEN:  Macro variable VARTYPE resolves to "continuous"
+SYMBOLGEN:  Macro variable VARTYPE resolves to "continuous"
+SYMBOLGEN:  Macro variable DATASET resolves to frailty.frail
+SYMBOLGEN:  Macro variable DATASET resolves to frailty.frail
+SYMBOLGEN:  Macro variable VARNAME resolves to a_s
+SYMBOLGEN:  Macro variable VARNAME resolves to a_s
+SYMBOLGEN:  Macro variable VARNAME resolves to a_s
+SYMBOLGEN:  Macro variable VARNAME resolves to a_s
+SYMBOLGEN:  Macro variable VARNAME resolves to a_s
+SYMBOLGEN:  Macro variable VARNAME resolves to a_s
+SYMBOLGEN:  Macro variable VARNAME resolves to a_s
+SYMBOLGEN:  Macro variable VARNAME resolves to a_s
+SYMBOLGEN:  Macro variable VARNAME resolves to a_s
+SYMBOLGEN:  Macro variable VARNAME resolves to a_s
+SYMBOLGEN:  Macro variable LONGNAME resolves to Aesthetics and Social
+SYMBOLGEN:  Macro variable LONGNAME resolves to Aesthetics and Social
+SYMBOLGEN:  Macro variable LONGNAME resolves to Aesthetics and Social
+MPRINT(SUMMARYTABLE):   PROC MEANS data=frailty.frail mean std noprint;
+MPRINT(SUMMARYTABLE):   *frailty.frail;
+MPRINT(SUMMARYTABLE):   var a_s;
+MPRINT(SUMMARYTABLE):   *a_s;
+MPRINT(SUMMARYTABLE):   output out=continuous_a_s mean=avg std=std;
+MPRINT(SUMMARYTABLE):   *continuous_a_s;
+MPRINT(SUMMARYTABLE):   RUN;
+MPRINT(SUMMARYTABLE):   DATA continuous_a_s_2(keep=Descriptive Overall);
+MPRINT(SUMMARYTABLE):   *continuous_a_s_2;
+MPRINT(SUMMARYTABLE):   set continuous_a_s;
+MPRINT(SUMMARYTABLE):   *continuous_a_s;
+MPRINT(SUMMARYTABLE):   length descriptive $40.;
+MPRINT(SUMMARYTABLE):   Overall = " ";
+MPRINT(SUMMARYTABLE):   descriptive=trim(left(put(avg, 8.2)))||" ("||trim(left(put(std, 8.2)))||")";
+MPRINT(SUMMARYTABLE):   RUN;
+MPRINT(SUMMARYTABLE):   DATA added_descript;
+MPRINT(SUMMARYTABLE):   length varname display_cat $200.;
+MPRINT(SUMMARYTABLE):   *a_s;
+MPRINT(SUMMARYTABLE):   set continuous_a_s_2;
+MPRINT(SUMMARYTABLE):   *Aesthetics and Social_2;
+MPRINT(SUMMARYTABLE):   display_cat="Mean (SD)";
+MPRINT(SUMMARYTABLE):   varname= "Aesthetics and Social";
+MPRINT(SUMMARYTABLE):   *Aesthetics and Social;
+MPRINT(SUMMARYTABLE):   overall=" ";
+MPRINT(SUMMARYTABLE):   keep overall varname display_cat descriptive;
+MPRINT(SUMMARYTABLE):   RUN;
+MPRINT(SUMMARYTABLE):   proc append base=descriptives data=added_descript force;
+MPRINT(SUMMARYTABLE):   run;
+NOTE: PROC MEANS
+NOTE: Output dataset WORK.CONTINUOUS_A_S has 1 observations and 4 variables.
+NOTE: PROC MEANS statement used.
+NOTE: DATA WORK.CONTINUOUS_A_S_2
+
+
+NOTE: There were 1 observations read from the data set WORK.CONTINUOUS_A_S.
+NOTE: The data set WORK.CONTINUOUS_A_S_2 has 1 observations and 2 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.ADDED_DESCRIPT
+
+
+NOTE: There were 1 observations read from the data set WORK.CONTINUOUS_A_S_2.
+NOTE: The data set WORK.ADDED_DESCRIPT has 1 observations and 4 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: PROC APPEND base=WORK.DESCRIPTIVES data=WORK.ADDED_DESCRIPT
+
+NOTE: Appending WORK.ADDED_DESCRIPT to WORK.DESCRIPTIVES.
+NOTE: There were 1 observations read from the data set WORK.ADDED_DESCRIPT.
+NOTE: 1 observations added.
+NOTE: The data set WORK.DESCRIPTIVES has 24 observations and 4 variables.
+385
+386
+387        *Number of Apartments;
+388
+389
+390        %summarytable(dataset=frailty.frail, vartype="ordinal", varname=apts, longname=Apartments per Site)
+SYMBOLGEN:  Macro variable VARTYPE resolves to "ordinal"
+SYMBOLGEN:  Macro variable VARTYPE resolves to "ordinal"
+SYMBOLGEN:  Macro variable VARTYPE resolves to "ordinal"
+SYMBOLGEN:  Macro variable DATASET resolves to frailty.frail
+SYMBOLGEN:  Macro variable VARNAME resolves to apts
+SYMBOLGEN:  Macro variable VARNAME resolves to apts
+SYMBOLGEN:  Macro variable VARNAME resolves to apts
+SYMBOLGEN:  Macro variable VARNAME resolves to apts
+SYMBOLGEN:  Macro variable VARNAME resolves to apts
+SYMBOLGEN:  Macro variable LONGNAME resolves to Apartments per Site
+MPRINT(SUMMARYTABLE):   PROC MEANS data=frailty.frail median p25 p75 noprint;
+MPRINT(SUMMARYTABLE):   var apts ;
+MPRINT(SUMMARYTABLE):   output out=continuous_apts median=med p25=p25 p75=p75;
+MPRINT(SUMMARYTABLE):   RUN;
+MPRINT(SUMMARYTABLE):   DATA continuous_apts_2 (keep= Descriptive Overall);
+MPRINT(SUMMARYTABLE):   set continuous_apts;
+MPRINT(SUMMARYTABLE):   length descriptive $40.;
+MPRINT(SUMMARYTABLE):   Overall=" ";
+MPRINT(SUMMARYTABLE):   descriptive=trim(left(put(med,8.0)))||" ("||trim(left(put(p25,8.1)))||" - "||trim(left(put(p75,8.1)))||")";
+MPRINT(SUMMARYTABLE):   RUN;
+MPRINT(SUMMARYTABLE):   DATA added_descript;
+MPRINT(SUMMARYTABLE):   length Overall $40.;
+MPRINT(SUMMARYTABLE):   length varname display_cat $200.;
+MPRINT(SUMMARYTABLE):   set continuous_apts_2;
+MPRINT(SUMMARYTABLE):   Overall = _999;
+MPRINT(SUMMARYTABLE):   display_cat = "Median (IQR)";
+MPRINT(SUMMARYTABLE):   varname = "Apartments per Site";
+MPRINT(SUMMARYTABLE):   keep Overall varname display_cat descriptive;
+MPRINT(SUMMARYTABLE):   RUN;
+MPRINT(SUMMARYTABLE):   proc append base=descriptives data=added_descript force;
+MPRINT(SUMMARYTABLE):   run;
+NOTE: PROC MEANS
+NOTE: Output dataset WORK.CONTINUOUS_APTS has 1 observations and 5 variables.
+NOTE: PROC MEANS statement used.
+NOTE: DATA WORK.CONTINUOUS_APTS_2
+
+
+NOTE: There were 1 observations read from the data set WORK.CONTINUOUS_APTS.
+NOTE: The data set WORK.CONTINUOUS_APTS_2 has 1 observations and 2 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.ADDED_DESCRIPT
+
+NOTE: Variable _999 is uninitialized.
+
+NOTE: There were 1 observations read from the data set WORK.CONTINUOUS_APTS_2.
+NOTE: The data set WORK.ADDED_DESCRIPT has 1 observations and 4 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: PROC APPEND base=WORK.DESCRIPTIVES data=WORK.ADDED_DESCRIPT
+
+NOTE: Appending WORK.ADDED_DESCRIPT to WORK.DESCRIPTIVES.
+WARNING: Variable Overall has different lengths on BASE and DATA files (BASE 1 DATA 40).
+NOTE: There were 1 observations read from the data set WORK.ADDED_DESCRIPT.
+NOTE: 1 observations added.
+NOTE: The data set WORK.DESCRIPTIVES has 25 observations and 4 variables.
+391
+392
+393        *destinations and land use (scale by score);
+394
+395        %summarytable(dataset=frailty.frail, vartype="continuous", varname=dl_use, longname=Destinations and Land Use, fmtname="missing")
+SYMBOLGEN:  Macro variable VARTYPE resolves to "continuous"
+SYMBOLGEN:  Macro variable VARTYPE resolves to "continuous"
+SYMBOLGEN:  Macro variable VARTYPE resolves to "continuous"
+SYMBOLGEN:  Macro variable DATASET resolves to frailty.frail
+SYMBOLGEN:  Macro variable DATASET resolves to frailty.frail
+SYMBOLGEN:  Macro variable VARNAME resolves to dl_use
+SYMBOLGEN:  Macro variable VARNAME resolves to dl_use
+SYMBOLGEN:  Macro variable VARNAME resolves to dl_use
+SYMBOLGEN:  Macro variable VARNAME resolves to dl_use
+SYMBOLGEN:  Macro variable VARNAME resolves to dl_use
+SYMBOLGEN:  Macro variable VARNAME resolves to dl_use
+SYMBOLGEN:  Macro variable VARNAME resolves to dl_use
+SYMBOLGEN:  Macro variable VARNAME resolves to dl_use
+SYMBOLGEN:  Macro variable VARNAME resolves to dl_use
+SYMBOLGEN:  Macro variable VARNAME resolves to dl_use
+SYMBOLGEN:  Macro variable LONGNAME resolves to Destinations and Land Use
+SYMBOLGEN:  Macro variable LONGNAME resolves to Destinations and Land Use
+SYMBOLGEN:  Macro variable LONGNAME resolves to Destinations and Land Use
+MPRINT(SUMMARYTABLE):   PROC MEANS data=frailty.frail mean std noprint;
+MPRINT(SUMMARYTABLE):   *frailty.frail;
+MPRINT(SUMMARYTABLE):   var dl_use;
+MPRINT(SUMMARYTABLE):   *dl_use;
+MPRINT(SUMMARYTABLE):   output out=continuous_dl_use mean=avg std=std;
+MPRINT(SUMMARYTABLE):   *continuous_dl_use;
+MPRINT(SUMMARYTABLE):   RUN;
+MPRINT(SUMMARYTABLE):   DATA continuous_dl_use_2(keep=Descriptive Overall);
+MPRINT(SUMMARYTABLE):   *continuous_dl_use_2;
+MPRINT(SUMMARYTABLE):   set continuous_dl_use;
+MPRINT(SUMMARYTABLE):   *continuous_dl_use;
+MPRINT(SUMMARYTABLE):   length descriptive $40.;
+MPRINT(SUMMARYTABLE):   Overall = " ";
+MPRINT(SUMMARYTABLE):   descriptive=trim(left(put(avg, 8.2)))||" ("||trim(left(put(std, 8.2)))||")";
+MPRINT(SUMMARYTABLE):   RUN;
+MPRINT(SUMMARYTABLE):   DATA added_descript;
+MPRINT(SUMMARYTABLE):   length varname display_cat $200.;
+MPRINT(SUMMARYTABLE):   *dl_use;
+MPRINT(SUMMARYTABLE):   set continuous_dl_use_2;
+MPRINT(SUMMARYTABLE):   *Destinations and Land Use_2;
+MPRINT(SUMMARYTABLE):   display_cat="Mean (SD)";
+MPRINT(SUMMARYTABLE):   varname= "Destinations and Land Use";
+MPRINT(SUMMARYTABLE):   *Destinations and Land Use;
+MPRINT(SUMMARYTABLE):   overall=" ";
+MPRINT(SUMMARYTABLE):   keep overall varname display_cat descriptive;
+MPRINT(SUMMARYTABLE):   RUN;
+MPRINT(SUMMARYTABLE):   proc append base=descriptives data=added_descript force;
+MPRINT(SUMMARYTABLE):   run;
+NOTE: PROC MEANS
+NOTE: Output dataset WORK.CONTINUOUS_DL_USE has 1 observations and 4 variables.
+NOTE: PROC MEANS statement used.
+NOTE: DATA WORK.CONTINUOUS_DL_USE_2
+
+
+NOTE: There were 1 observations read from the data set WORK.CONTINUOUS_DL_USE.
+NOTE: The data set WORK.CONTINUOUS_DL_USE_2 has 1 observations and 2 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.ADDED_DESCRIPT
+
+
+NOTE: There were 1 observations read from the data set WORK.CONTINUOUS_DL_USE_2.
+NOTE: The data set WORK.ADDED_DESCRIPT has 1 observations and 4 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: PROC APPEND base=WORK.DESCRIPTIVES data=WORK.ADDED_DESCRIPT
+
+NOTE: Appending WORK.ADDED_DESCRIPT to WORK.DESCRIPTIVES.
+NOTE: There were 1 observations read from the data set WORK.ADDED_DESCRIPT.
+NOTE: 1 observations added.
+NOTE: The data set WORK.DESCRIPTIVES has 26 observations and 4 variables.
+396
+397
+398        *census tract income (scale by score)
+399        placed in demographic variables;
+400
+401
+402
+403        *building private or subsidized;
+404
+405        %summarytable(dataset=frailty.frail, vartype="categorical", varname=building_subsid, longname=Subsidized or Private, fmtname=subpri)
+SYMBOLGEN:  Macro variable VARTYPE resolves to "categorical"
+SYMBOLGEN:  Macro variable VARTYPE resolves to "categorical"
+SYMBOLGEN:  Macro variable VARTYPE resolves to "categorical"
+SYMBOLGEN:  Macro variable FMTNAME resolves to subpri
+SYMBOLGEN:  Macro variable DATASET resolves to frailty.frail
+SYMBOLGEN:  Macro variable DATASET resolves to frailty.frail
+SYMBOLGEN:  Macro variable VARNAME resolves to building_subsid
+SYMBOLGEN:  Macro variable VARNAME resolves to building_subsid
+SYMBOLGEN:  Macro variable VARNAME resolves to building_subsid
+SYMBOLGEN:  Macro variable VARNAME resolves to building_subsid
+SYMBOLGEN:  Macro variable VARNAME resolves to building_subsid
+SYMBOLGEN:  Macro variable VARNAME resolves to building_subsid
+SYMBOLGEN:  Macro variable FMTNAME resolves to subpri
+SYMBOLGEN:  Macro variable VARNAME resolves to building_subsid
+SYMBOLGEN:  Macro variable FMTNAME resolves to subpri
+SYMBOLGEN:  Macro variable VARNAME resolves to building_subsid
+SYMBOLGEN:  Macro variable VARNAME resolves to building_subsid
+SYMBOLGEN:  Macro variable VARNAME resolves to building_subsid
+SYMBOLGEN:  Macro variable LONGNAME resolves to Subsidized or Private
+SYMBOLGEN:  Macro variable LONGNAME resolves to Subsidized or Private
+SYMBOLGEN:  Macro variable VARNAME resolves to building_subsid
+SYMBOLGEN:  Macro variable FMTNAME resolves to subpri
+SYMBOLGEN:  Macro variable VARNAME resolves to building_subsid
+SYMBOLGEN:  Macro variable FMTNAME resolves to subpri
+SYMBOLGEN:  Macro variable VARNAME resolves to building_subsid
+SYMBOLGEN:  Macro variable FMTNAME resolves to subpri
+MPRINT(SUMMARYTABLE):   PROC FREQ data= frailty.frail ;
+MPRINT(SUMMARYTABLE):   *frailty.frail;
+MPRINT(SUMMARYTABLE):   table building_subsid / missing nocum;
+MPRINT(SUMMARYTABLE):   *building_subsid;
+MPRINT(SUMMARYTABLE):   ods output OneWayFreqs=cat;
+MPRINT(SUMMARYTABLE):   RUN;
+MPRINT(SUMMARYTABLE):   DATA cat2;
+MPRINT(SUMMARYTABLE):   set cat;
+MPRINT(SUMMARYTABLE):   if building_subsid= . then call symput ("ntot", put(frequency, best12.));
+MPRINT(SUMMARYTABLE):   RUN;
+MPRINT(SUMMARYTABLE):   DATA cat3 (keep = descriptive building_subsid);
+MPRINT(SUMMARYTABLE):   *building_subsid;
+MPRINT(SUMMARYTABLE):   set cat2;
+MPRINT(SUMMARYTABLE):   length descriptive $40.;
+MPRINT(SUMMARYTABLE):   format building_subsid subpri.;
+MPRINT(SUMMARYTABLE):   *add building_subsid subpri;
+MPRINT(SUMMARYTABLE):   descriptive = trim(left(put(frequency,8.0)))||" ("||trim(left(put(percent,8.1)))||"%)";
+MPRINT(SUMMARYTABLE):   RUN;
+MPRINT(SUMMARYTABLE):   PROC SORT data= cat3;
+MPRINT(SUMMARYTABLE):   by building_subsid;
+MPRINT(SUMMARYTABLE):   *building_subsid;
+MPRINT(SUMMARYTABLE):   RUN;
+MPRINT(SUMMARYTABLE):   DATA cat4 (drop= building_subsid);
+MPRINT(SUMMARYTABLE):   set cat3;
+MPRINT(SUMMARYTABLE):   varname = "Subsidized or Private";
+MPRINT(SUMMARYTABLE):   *Subsidized or Private;
+MPRINT(SUMMARYTABLE):   display_cat= put(building_subsid, subpri.);
+MPRINT(SUMMARYTABLE):   *building_subsid + subpri;
+MPRINT(SUMMARYTABLE):   RUN;
+MPRINT(SUMMARYTABLE):   DATA added_descript;
+MPRINT(SUMMARYTABLE):   length overall $40.;
+MPRINT(SUMMARYTABLE):   length varname display_cat $200.;
+MPRINT(SUMMARYTABLE):   set cat4;
+MPRINT(SUMMARYTABLE):   Overall =" ";
+MPRINT(SUMMARYTABLE):   format building_subsid subpri.;
+MPRINT(SUMMARYTABLE):   keep overall varname display_cat descriptive;
+MPRINT(SUMMARYTABLE):   RUN;
+MPRINT(SUMMARYTABLE):   proc append base=descriptives data=added_descript force;
+MPRINT(SUMMARYTABLE):   run;
+NOTE: PROC FREQ
+NOTE: ODS OUTPUT: ONEWAYFREQS -> WORK.CAT
+NOTE: PROC FREQ statement used.
+NOTE: DATA WORK.CAT2
+
+
+NOTE: There were 2 observations read from the data set WORK.CAT.
+NOTE: The data set WORK.CAT2 has 2 observations and 5 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.CAT3
+
+
+NOTE: There were 2 observations read from the data set WORK.CAT2.
+NOTE: The data set WORK.CAT3 has 2 observations and 2 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: PROC SORT data=WORK.CAT3
+
+NOTE: There were 2 observations read from the data set WORK.CAT3.
+NOTE: The data set WORK.CAT3 has 2 observations and 2 variables.
+NOTE: PROC SORT statement used.
+NOTE: DATA WORK.CAT4
+
+
+NOTE: There were 2 observations read from the data set WORK.CAT3.
+NOTE: The data set WORK.CAT4 has 2 observations and 3 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.ADDED_DESCRIPT
+
+NOTE: Variable building_subsid is uninitialized.
+
+NOTE: There were 2 observations read from the data set WORK.CAT4.
+NOTE: The data set WORK.ADDED_DESCRIPT has 2 observations and 4 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: PROC APPEND base=WORK.DESCRIPTIVES data=WORK.ADDED_DESCRIPT
+
+NOTE: Appending WORK.ADDED_DESCRIPT to WORK.DESCRIPTIVES.
+WARNING: Variable Overall has different lengths on BASE and DATA files (BASE 1 DATA 40).
+NOTE: There were 2 observations read from the data set WORK.ADDED_DESCRIPT.
+NOTE: 2 observations added.
+NOTE: The data set WORK.DESCRIPTIVES has 28 observations and 4 variables.
+406
+407
+408
+409        *city or suburb;
+410
+411
+412        %summarytable(dataset=frailty.frail, vartype="categorical", varname=city_burb, longname=City or Suburb , fmtname=ctbrb)
+SYMBOLGEN:  Macro variable VARTYPE resolves to "categorical"
+SYMBOLGEN:  Macro variable VARTYPE resolves to "categorical"
+SYMBOLGEN:  Macro variable VARTYPE resolves to "categorical"
+SYMBOLGEN:  Macro variable FMTNAME resolves to ctbrb
+SYMBOLGEN:  Macro variable DATASET resolves to frailty.frail
+SYMBOLGEN:  Macro variable DATASET resolves to frailty.frail
+SYMBOLGEN:  Macro variable VARNAME resolves to city_burb
+SYMBOLGEN:  Macro variable VARNAME resolves to city_burb
+SYMBOLGEN:  Macro variable VARNAME resolves to city_burb
+SYMBOLGEN:  Macro variable VARNAME resolves to city_burb
+SYMBOLGEN:  Macro variable VARNAME resolves to city_burb
+SYMBOLGEN:  Macro variable VARNAME resolves to city_burb
+SYMBOLGEN:  Macro variable FMTNAME resolves to ctbrb
+SYMBOLGEN:  Macro variable VARNAME resolves to city_burb
+SYMBOLGEN:  Macro variable FMTNAME resolves to ctbrb
+SYMBOLGEN:  Macro variable VARNAME resolves to city_burb
+SYMBOLGEN:  Macro variable VARNAME resolves to city_burb
+SYMBOLGEN:  Macro variable VARNAME resolves to city_burb
+SYMBOLGEN:  Macro variable LONGNAME resolves to City or Suburb
+SYMBOLGEN:  Macro variable LONGNAME resolves to City or Suburb
+SYMBOLGEN:  Macro variable VARNAME resolves to city_burb
+SYMBOLGEN:  Macro variable FMTNAME resolves to ctbrb
+SYMBOLGEN:  Macro variable VARNAME resolves to city_burb
+SYMBOLGEN:  Macro variable FMTNAME resolves to ctbrb
+SYMBOLGEN:  Macro variable VARNAME resolves to city_burb
+SYMBOLGEN:  Macro variable FMTNAME resolves to ctbrb
+MPRINT(SUMMARYTABLE):   PROC FREQ data= frailty.frail ;
+MPRINT(SUMMARYTABLE):   *frailty.frail;
+MPRINT(SUMMARYTABLE):   table city_burb / missing nocum;
+MPRINT(SUMMARYTABLE):   *city_burb;
+MPRINT(SUMMARYTABLE):   ods output OneWayFreqs=cat;
+MPRINT(SUMMARYTABLE):   RUN;
+MPRINT(SUMMARYTABLE):   DATA cat2;
+MPRINT(SUMMARYTABLE):   set cat;
+MPRINT(SUMMARYTABLE):   if city_burb= . then call symput ("ntot", put(frequency, best12.));
+MPRINT(SUMMARYTABLE):   RUN;
+MPRINT(SUMMARYTABLE):   DATA cat3 (keep = descriptive city_burb);
+MPRINT(SUMMARYTABLE):   *city_burb;
+MPRINT(SUMMARYTABLE):   set cat2;
+MPRINT(SUMMARYTABLE):   length descriptive $40.;
+MPRINT(SUMMARYTABLE):   format city_burb ctbrb.;
+MPRINT(SUMMARYTABLE):   *add city_burb ctbrb;
+MPRINT(SUMMARYTABLE):   descriptive = trim(left(put(frequency,8.0)))||" ("||trim(left(put(percent,8.1)))||"%)";
+MPRINT(SUMMARYTABLE):   RUN;
+MPRINT(SUMMARYTABLE):   PROC SORT data= cat3;
+MPRINT(SUMMARYTABLE):   by city_burb;
+MPRINT(SUMMARYTABLE):   *city_burb;
+MPRINT(SUMMARYTABLE):   RUN;
+MPRINT(SUMMARYTABLE):   DATA cat4 (drop= city_burb);
+MPRINT(SUMMARYTABLE):   set cat3;
+MPRINT(SUMMARYTABLE):   varname = "City or Suburb";
+MPRINT(SUMMARYTABLE):   *City or Suburb;
+MPRINT(SUMMARYTABLE):   display_cat= put(city_burb, ctbrb.);
+MPRINT(SUMMARYTABLE):   *city_burb + ctbrb;
+MPRINT(SUMMARYTABLE):   RUN;
+MPRINT(SUMMARYTABLE):   DATA added_descript;
+MPRINT(SUMMARYTABLE):   length overall $40.;
+MPRINT(SUMMARYTABLE):   length varname display_cat $200.;
+MPRINT(SUMMARYTABLE):   set cat4;
+MPRINT(SUMMARYTABLE):   Overall =" ";
+MPRINT(SUMMARYTABLE):   format city_burb ctbrb.;
+MPRINT(SUMMARYTABLE):   keep overall varname display_cat descriptive;
+MPRINT(SUMMARYTABLE):   RUN;
+MPRINT(SUMMARYTABLE):   proc append base=descriptives data=added_descript force;
+MPRINT(SUMMARYTABLE):   run;
+NOTE: PROC FREQ
+NOTE: ODS OUTPUT: ONEWAYFREQS -> WORK.CAT
+NOTE: PROC FREQ statement used.
+NOTE: DATA WORK.CAT2
+
+
+NOTE: There were 2 observations read from the data set WORK.CAT.
+NOTE: The data set WORK.CAT2 has 2 observations and 5 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.CAT3
+
+
+NOTE: There were 2 observations read from the data set WORK.CAT2.
+NOTE: The data set WORK.CAT3 has 2 observations and 2 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: PROC SORT data=WORK.CAT3
+
+NOTE: There were 2 observations read from the data set WORK.CAT3.
+NOTE: The data set WORK.CAT3 has 2 observations and 2 variables.
+NOTE: PROC SORT statement used.
+NOTE: DATA WORK.CAT4
+
+
+NOTE: There were 2 observations read from the data set WORK.CAT3.
+NOTE: The data set WORK.CAT4 has 2 observations and 3 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.ADDED_DESCRIPT
+
+NOTE: Variable city_burb is uninitialized.
+
+NOTE: There were 2 observations read from the data set WORK.CAT4.
+NOTE: The data set WORK.ADDED_DESCRIPT has 2 observations and 4 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: PROC APPEND base=WORK.DESCRIPTIVES data=WORK.ADDED_DESCRIPT
+
+NOTE: Appending WORK.ADDED_DESCRIPT to WORK.DESCRIPTIVES.
+WARNING: Variable Overall has different lengths on BASE and DATA files (BASE 1 DATA 40).
+NOTE: There were 2 observations read from the data set WORK.ADDED_DESCRIPT.
+NOTE: 2 observations added.
+NOTE: The data set WORK.DESCRIPTIVES has 30 observations and 4 variables.
+413
+414
+415        *MAPS Assessment parts;
+416
+417        *Crossings (scale by score);
+418
+419        %summarytable(dataset=frailty.frail, vartype="continuous", varname=avg_allcros, longname=Average Crossing Total , fmtname=)
+SYMBOLGEN:  Macro variable VARTYPE resolves to "continuous"
+SYMBOLGEN:  Macro variable VARTYPE resolves to "continuous"
+SYMBOLGEN:  Macro variable VARTYPE resolves to "continuous"
+SYMBOLGEN:  Macro variable DATASET resolves to frailty.frail
+SYMBOLGEN:  Macro variable DATASET resolves to frailty.frail
+SYMBOLGEN:  Macro variable VARNAME resolves to avg_allcros
+SYMBOLGEN:  Macro variable VARNAME resolves to avg_allcros
+SYMBOLGEN:  Macro variable VARNAME resolves to avg_allcros
+SYMBOLGEN:  Macro variable VARNAME resolves to avg_allcros
+SYMBOLGEN:  Macro variable VARNAME resolves to avg_allcros
+SYMBOLGEN:  Macro variable VARNAME resolves to avg_allcros
+SYMBOLGEN:  Macro variable VARNAME resolves to avg_allcros
+SYMBOLGEN:  Macro variable VARNAME resolves to avg_allcros
+SYMBOLGEN:  Macro variable VARNAME resolves to avg_allcros
+SYMBOLGEN:  Macro variable VARNAME resolves to avg_allcros
+SYMBOLGEN:  Macro variable LONGNAME resolves to Average Crossing Total
+SYMBOLGEN:  Macro variable LONGNAME resolves to Average Crossing Total
+SYMBOLGEN:  Macro variable LONGNAME resolves to Average Crossing Total
+MPRINT(SUMMARYTABLE):   PROC MEANS data=frailty.frail mean std noprint;
+MPRINT(SUMMARYTABLE):   *frailty.frail;
+MPRINT(SUMMARYTABLE):   var avg_allcros;
+MPRINT(SUMMARYTABLE):   *avg_allcros;
+MPRINT(SUMMARYTABLE):   output out=continuous_avg_allcros mean=avg std=std;
+MPRINT(SUMMARYTABLE):   *continuous_avg_allcros;
+MPRINT(SUMMARYTABLE):   RUN;
+MPRINT(SUMMARYTABLE):   DATA continuous_avg_allcros_2(keep=Descriptive Overall);
+MPRINT(SUMMARYTABLE):   *continuous_avg_allcros_2;
+MPRINT(SUMMARYTABLE):   set continuous_avg_allcros;
+MPRINT(SUMMARYTABLE):   *continuous_avg_allcros;
+MPRINT(SUMMARYTABLE):   length descriptive $40.;
+MPRINT(SUMMARYTABLE):   Overall = " ";
+MPRINT(SUMMARYTABLE):   descriptive=trim(left(put(avg, 8.2)))||" ("||trim(left(put(std, 8.2)))||")";
+MPRINT(SUMMARYTABLE):   RUN;
+MPRINT(SUMMARYTABLE):   DATA added_descript;
+MPRINT(SUMMARYTABLE):   length varname display_cat $200.;
+MPRINT(SUMMARYTABLE):   *avg_allcros;
+MPRINT(SUMMARYTABLE):   set continuous_avg_allcros_2;
+MPRINT(SUMMARYTABLE):   *Average Crossing Total_2;
+MPRINT(SUMMARYTABLE):   display_cat="Mean (SD)";
+MPRINT(SUMMARYTABLE):   varname= "Average Crossing Total";
+MPRINT(SUMMARYTABLE):   *Average Crossing Total;
+MPRINT(SUMMARYTABLE):   overall=" ";
+MPRINT(SUMMARYTABLE):   keep overall varname display_cat descriptive;
+MPRINT(SUMMARYTABLE):   RUN;
+MPRINT(SUMMARYTABLE):   proc append base=descriptives data=added_descript force;
+MPRINT(SUMMARYTABLE):   run;
+NOTE: PROC MEANS
+NOTE: Output dataset WORK.CONTINUOUS_AVG_ALLCROS has 1 observations and 4 variables.
+NOTE: PROC MEANS statement used.
+NOTE: DATA WORK.CONTINUOUS_AVG_ALLCROS_2
+
+
+NOTE: There were 1 observations read from the data set WORK.CONTINUOUS_AVG_ALLCROS.
+NOTE: The data set WORK.CONTINUOUS_AVG_ALLCROS_2 has 1 observations and 2 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.ADDED_DESCRIPT
+
+
+NOTE: There were 1 observations read from the data set WORK.CONTINUOUS_AVG_ALLCROS_2.
+NOTE: The data set WORK.ADDED_DESCRIPT has 1 observations and 4 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: PROC APPEND base=WORK.DESCRIPTIVES data=WORK.ADDED_DESCRIPT
+
+NOTE: Appending WORK.ADDED_DESCRIPT to WORK.DESCRIPTIVES.
+NOTE: There were 1 observations read from the data set WORK.ADDED_DESCRIPT.
+NOTE: 1 observations added.
+NOTE: The data set WORK.DESCRIPTIVES has 31 observations and 4 variables.
+420
+421
+422        *Cul-de-sacs (scale by score);
+423
+424        %summarytable(dataset=frailty.frail, vartype="continuous", varname=avg_allCDS, longname=Average Cul-de-sac Total , fmtname=)
+SYMBOLGEN:  Macro variable VARTYPE resolves to "continuous"
+SYMBOLGEN:  Macro variable VARTYPE resolves to "continuous"
+SYMBOLGEN:  Macro variable VARTYPE resolves to "continuous"
+SYMBOLGEN:  Macro variable DATASET resolves to frailty.frail
+SYMBOLGEN:  Macro variable DATASET resolves to frailty.frail
+SYMBOLGEN:  Macro variable VARNAME resolves to avg_allCDS
+SYMBOLGEN:  Macro variable VARNAME resolves to avg_allCDS
+SYMBOLGEN:  Macro variable VARNAME resolves to avg_allCDS
+SYMBOLGEN:  Macro variable VARNAME resolves to avg_allCDS
+SYMBOLGEN:  Macro variable VARNAME resolves to avg_allCDS
+SYMBOLGEN:  Macro variable VARNAME resolves to avg_allCDS
+SYMBOLGEN:  Macro variable VARNAME resolves to avg_allCDS
+SYMBOLGEN:  Macro variable VARNAME resolves to avg_allCDS
+SYMBOLGEN:  Macro variable VARNAME resolves to avg_allCDS
+SYMBOLGEN:  Macro variable VARNAME resolves to avg_allCDS
+SYMBOLGEN:  Macro variable LONGNAME resolves to Average Cul-de-sac Total
+SYMBOLGEN:  Macro variable LONGNAME resolves to Average Cul-de-sac Total
+SYMBOLGEN:  Macro variable LONGNAME resolves to Average Cul-de-sac Total
+MPRINT(SUMMARYTABLE):   PROC MEANS data=frailty.frail mean std noprint;
+MPRINT(SUMMARYTABLE):   *frailty.frail;
+MPRINT(SUMMARYTABLE):   var avg_allCDS;
+MPRINT(SUMMARYTABLE):   *avg_allCDS;
+MPRINT(SUMMARYTABLE):   output out=continuous_avg_allCDS mean=avg std=std;
+MPRINT(SUMMARYTABLE):   *continuous_avg_allCDS;
+MPRINT(SUMMARYTABLE):   RUN;
+MPRINT(SUMMARYTABLE):   DATA continuous_avg_allCDS_2(keep=Descriptive Overall);
+MPRINT(SUMMARYTABLE):   *continuous_avg_allCDS_2;
+MPRINT(SUMMARYTABLE):   set continuous_avg_allCDS;
+MPRINT(SUMMARYTABLE):   *continuous_avg_allCDS;
+MPRINT(SUMMARYTABLE):   length descriptive $40.;
+MPRINT(SUMMARYTABLE):   Overall = " ";
+MPRINT(SUMMARYTABLE):   descriptive=trim(left(put(avg, 8.2)))||" ("||trim(left(put(std, 8.2)))||")";
+MPRINT(SUMMARYTABLE):   RUN;
+MPRINT(SUMMARYTABLE):   DATA added_descript;
+MPRINT(SUMMARYTABLE):   length varname display_cat $200.;
+MPRINT(SUMMARYTABLE):   *avg_allCDS;
+MPRINT(SUMMARYTABLE):   set continuous_avg_allCDS_2;
+MPRINT(SUMMARYTABLE):   *Average Cul-de-sac Total_2;
+MPRINT(SUMMARYTABLE):   display_cat="Mean (SD)";
+MPRINT(SUMMARYTABLE):   varname= "Average Cul-de-sac Total";
+MPRINT(SUMMARYTABLE):   *Average Cul-de-sac Total;
+MPRINT(SUMMARYTABLE):   overall=" ";
+MPRINT(SUMMARYTABLE):   keep overall varname display_cat descriptive;
+MPRINT(SUMMARYTABLE):   RUN;
+MPRINT(SUMMARYTABLE):   proc append base=descriptives data=added_descript force;
+MPRINT(SUMMARYTABLE):   run;
+NOTE: PROC MEANS
+NOTE: Output dataset WORK.CONTINUOUS_AVG_ALLCDS has 1 observations and 4 variables.
+NOTE: PROC MEANS statement used.
+NOTE: DATA WORK.CONTINUOUS_AVG_ALLCDS_2
+
+
+NOTE: There were 1 observations read from the data set WORK.CONTINUOUS_AVG_ALLCDS.
+NOTE: The data set WORK.CONTINUOUS_AVG_ALLCDS_2 has 1 observations and 2 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.ADDED_DESCRIPT
+
+
+NOTE: There were 1 observations read from the data set WORK.CONTINUOUS_AVG_ALLCDS_2.
+NOTE: The data set WORK.ADDED_DESCRIPT has 1 observations and 4 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: PROC APPEND base=WORK.DESCRIPTIVES data=WORK.ADDED_DESCRIPT
+
+NOTE: Appending WORK.ADDED_DESCRIPT to WORK.DESCRIPTIVES.
+NOTE: There were 1 observations read from the data set WORK.ADDED_DESCRIPT.
+NOTE: 1 observations added.
+NOTE: The data set WORK.DESCRIPTIVES has 32 observations and 4 variables.
+425
+426
+427        *Segments (scale by score);
+428
+429
+430        %summarytable(dataset=frailty.frail, vartype="continuous", varname=avg_allseg, longname=Average Segment Total, fmtname=)
+SYMBOLGEN:  Macro variable VARTYPE resolves to "continuous"
+SYMBOLGEN:  Macro variable VARTYPE resolves to "continuous"
+SYMBOLGEN:  Macro variable VARTYPE resolves to "continuous"
+SYMBOLGEN:  Macro variable DATASET resolves to frailty.frail
+SYMBOLGEN:  Macro variable DATASET resolves to frailty.frail
+SYMBOLGEN:  Macro variable VARNAME resolves to avg_allseg
+SYMBOLGEN:  Macro variable VARNAME resolves to avg_allseg
+SYMBOLGEN:  Macro variable VARNAME resolves to avg_allseg
+SYMBOLGEN:  Macro variable VARNAME resolves to avg_allseg
+SYMBOLGEN:  Macro variable VARNAME resolves to avg_allseg
+SYMBOLGEN:  Macro variable VARNAME resolves to avg_allseg
+SYMBOLGEN:  Macro variable VARNAME resolves to avg_allseg
+SYMBOLGEN:  Macro variable VARNAME resolves to avg_allseg
+SYMBOLGEN:  Macro variable VARNAME resolves to avg_allseg
+SYMBOLGEN:  Macro variable VARNAME resolves to avg_allseg
+SYMBOLGEN:  Macro variable LONGNAME resolves to Average Segment Total
+SYMBOLGEN:  Macro variable LONGNAME resolves to Average Segment Total
+SYMBOLGEN:  Macro variable LONGNAME resolves to Average Segment Total
+MPRINT(SUMMARYTABLE):   PROC MEANS data=frailty.frail mean std noprint;
+MPRINT(SUMMARYTABLE):   *frailty.frail;
+MPRINT(SUMMARYTABLE):   var avg_allseg;
+MPRINT(SUMMARYTABLE):   *avg_allseg;
+MPRINT(SUMMARYTABLE):   output out=continuous_avg_allseg mean=avg std=std;
+MPRINT(SUMMARYTABLE):   *continuous_avg_allseg;
+MPRINT(SUMMARYTABLE):   RUN;
+MPRINT(SUMMARYTABLE):   DATA continuous_avg_allseg_2(keep=Descriptive Overall);
+MPRINT(SUMMARYTABLE):   *continuous_avg_allseg_2;
+MPRINT(SUMMARYTABLE):   set continuous_avg_allseg;
+MPRINT(SUMMARYTABLE):   *continuous_avg_allseg;
+MPRINT(SUMMARYTABLE):   length descriptive $40.;
+MPRINT(SUMMARYTABLE):   Overall = " ";
+MPRINT(SUMMARYTABLE):   descriptive=trim(left(put(avg, 8.2)))||" ("||trim(left(put(std, 8.2)))||")";
+MPRINT(SUMMARYTABLE):   RUN;
+MPRINT(SUMMARYTABLE):   DATA added_descript;
+MPRINT(SUMMARYTABLE):   length varname display_cat $200.;
+MPRINT(SUMMARYTABLE):   *avg_allseg;
+MPRINT(SUMMARYTABLE):   set continuous_avg_allseg_2;
+MPRINT(SUMMARYTABLE):   *Average Segment Total_2;
+MPRINT(SUMMARYTABLE):   display_cat="Mean (SD)";
+MPRINT(SUMMARYTABLE):   varname= "Average Segment Total";
+MPRINT(SUMMARYTABLE):   *Average Segment Total;
+MPRINT(SUMMARYTABLE):   overall=" ";
+MPRINT(SUMMARYTABLE):   keep overall varname display_cat descriptive;
+MPRINT(SUMMARYTABLE):   RUN;
+MPRINT(SUMMARYTABLE):   proc append base=descriptives data=added_descript force;
+MPRINT(SUMMARYTABLE):   run;
+NOTE: PROC MEANS
+NOTE: Output dataset WORK.CONTINUOUS_AVG_ALLSEG has 1 observations and 4 variables.
+NOTE: PROC MEANS statement used.
+NOTE: DATA WORK.CONTINUOUS_AVG_ALLSEG_2
+
+
+NOTE: There were 1 observations read from the data set WORK.CONTINUOUS_AVG_ALLSEG.
+NOTE: The data set WORK.CONTINUOUS_AVG_ALLSEG_2 has 1 observations and 2 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.ADDED_DESCRIPT
+
+
+NOTE: There were 1 observations read from the data set WORK.CONTINUOUS_AVG_ALLSEG_2.
+NOTE: The data set WORK.ADDED_DESCRIPT has 1 observations and 4 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: PROC APPEND base=WORK.DESCRIPTIVES data=WORK.ADDED_DESCRIPT
+
+NOTE: Appending WORK.ADDED_DESCRIPT to WORK.DESCRIPTIVES.
+NOTE: There were 1 observations read from the data set WORK.ADDED_DESCRIPT.
+NOTE: 1 observations added.
+NOTE: The data set WORK.DESCRIPTIVES has 33 observations and 4 variables.
+431
+432
+433        *Streetscape (scale by score);
+434
+435
+436        %summarytable(dataset=frailty.frail, vartype="continuous", varname=streetscape, longname=Average Streetscape Total Score , fmtname=)
+SYMBOLGEN:  Macro variable VARTYPE resolves to "continuous"
+SYMBOLGEN:  Macro variable VARTYPE resolves to "continuous"
+SYMBOLGEN:  Macro variable VARTYPE resolves to "continuous"
+SYMBOLGEN:  Macro variable DATASET resolves to frailty.frail
+SYMBOLGEN:  Macro variable DATASET resolves to frailty.frail
+SYMBOLGEN:  Macro variable VARNAME resolves to streetscape
+SYMBOLGEN:  Macro variable VARNAME resolves to streetscape
+SYMBOLGEN:  Macro variable VARNAME resolves to streetscape
+SYMBOLGEN:  Macro variable VARNAME resolves to streetscape
+SYMBOLGEN:  Macro variable VARNAME resolves to streetscape
+SYMBOLGEN:  Macro variable VARNAME resolves to streetscape
+SYMBOLGEN:  Macro variable VARNAME resolves to streetscape
+SYMBOLGEN:  Macro variable VARNAME resolves to streetscape
+SYMBOLGEN:  Macro variable VARNAME resolves to streetscape
+SYMBOLGEN:  Macro variable VARNAME resolves to streetscape
+SYMBOLGEN:  Macro variable LONGNAME resolves to Average Streetscape Total Score
+SYMBOLGEN:  Macro variable LONGNAME resolves to Average Streetscape Total Score
+SYMBOLGEN:  Macro variable LONGNAME resolves to Average Streetscape Total Score
+MPRINT(SUMMARYTABLE):   PROC MEANS data=frailty.frail mean std noprint;
+MPRINT(SUMMARYTABLE):   *frailty.frail;
+MPRINT(SUMMARYTABLE):   var streetscape;
+MPRINT(SUMMARYTABLE):   *streetscape;
+MPRINT(SUMMARYTABLE):   output out=continuous_streetscape mean=avg std=std;
+MPRINT(SUMMARYTABLE):   *continuous_streetscape;
+MPRINT(SUMMARYTABLE):   RUN;
+MPRINT(SUMMARYTABLE):   DATA continuous_streetscape_2(keep=Descriptive Overall);
+MPRINT(SUMMARYTABLE):   *continuous_streetscape_2;
+MPRINT(SUMMARYTABLE):   set continuous_streetscape;
+MPRINT(SUMMARYTABLE):   *continuous_streetscape;
+MPRINT(SUMMARYTABLE):   length descriptive $40.;
+MPRINT(SUMMARYTABLE):   Overall = " ";
+MPRINT(SUMMARYTABLE):   descriptive=trim(left(put(avg, 8.2)))||" ("||trim(left(put(std, 8.2)))||")";
+MPRINT(SUMMARYTABLE):   RUN;
+MPRINT(SUMMARYTABLE):   DATA added_descript;
+MPRINT(SUMMARYTABLE):   length varname display_cat $200.;
+MPRINT(SUMMARYTABLE):   *streetscape;
+MPRINT(SUMMARYTABLE):   set continuous_streetscape_2;
+MPRINT(SUMMARYTABLE):   *Average Streetscape Total Score_2;
+MPRINT(SUMMARYTABLE):   display_cat="Mean (SD)";
+MPRINT(SUMMARYTABLE):   varname= "Average Streetscape Total Score";
+MPRINT(SUMMARYTABLE):   *Average Streetscape Total Score;
+MPRINT(SUMMARYTABLE):   overall=" ";
+MPRINT(SUMMARYTABLE):   keep overall varname display_cat descriptive;
+MPRINT(SUMMARYTABLE):   RUN;
+MPRINT(SUMMARYTABLE):   proc append base=descriptives data=added_descript force;
+MPRINT(SUMMARYTABLE):   run;
+NOTE: PROC MEANS
+NOTE: Output dataset WORK.CONTINUOUS_STREETSCAPE has 1 observations and 4 variables.
+NOTE: PROC MEANS statement used.
+NOTE: DATA WORK.CONTINUOUS_STREETSCAPE_2
+
+
+NOTE: There were 1 observations read from the data set WORK.CONTINUOUS_STREETSCAPE.
+NOTE: The data set WORK.CONTINUOUS_STREETSCAPE_2 has 1 observations and 2 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.ADDED_DESCRIPT
+
+
+NOTE: There were 1 observations read from the data set WORK.CONTINUOUS_STREETSCAPE_2.
+NOTE: The data set WORK.ADDED_DESCRIPT has 1 observations and 4 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: PROC APPEND base=WORK.DESCRIPTIVES data=WORK.ADDED_DESCRIPT
+
+NOTE: Appending WORK.ADDED_DESCRIPT to WORK.DESCRIPTIVES.
+NOTE: There were 1 observations read from the data set WORK.ADDED_DESCRIPT.
+NOTE: 1 observations added.
+NOTE: The data set WORK.DESCRIPTIVES has 34 observations and 4 variables.
+437
+438
+439        *total without Crossing Average (scale by score);
+440
+441
+442        %summarytable(dataset=frailty.frail, vartype="continuous", varname=tot_wo_cros, longname=Total without Crossing Score, fmtname=)
+SYMBOLGEN:  Macro variable VARTYPE resolves to "continuous"
+SYMBOLGEN:  Macro variable VARTYPE resolves to "continuous"
+SYMBOLGEN:  Macro variable VARTYPE resolves to "continuous"
+SYMBOLGEN:  Macro variable DATASET resolves to frailty.frail
+SYMBOLGEN:  Macro variable DATASET resolves to frailty.frail
+SYMBOLGEN:  Macro variable VARNAME resolves to tot_wo_cros
+SYMBOLGEN:  Macro variable VARNAME resolves to tot_wo_cros
+SYMBOLGEN:  Macro variable VARNAME resolves to tot_wo_cros
+SYMBOLGEN:  Macro variable VARNAME resolves to tot_wo_cros
+SYMBOLGEN:  Macro variable VARNAME resolves to tot_wo_cros
+SYMBOLGEN:  Macro variable VARNAME resolves to tot_wo_cros
+SYMBOLGEN:  Macro variable VARNAME resolves to tot_wo_cros
+SYMBOLGEN:  Macro variable VARNAME resolves to tot_wo_cros
+SYMBOLGEN:  Macro variable VARNAME resolves to tot_wo_cros
+SYMBOLGEN:  Macro variable VARNAME resolves to tot_wo_cros
+SYMBOLGEN:  Macro variable LONGNAME resolves to Total without Crossing Score
+SYMBOLGEN:  Macro variable LONGNAME resolves to Total without Crossing Score
+SYMBOLGEN:  Macro variable LONGNAME resolves to Total without Crossing Score
+MPRINT(SUMMARYTABLE):   PROC MEANS data=frailty.frail mean std noprint;
+MPRINT(SUMMARYTABLE):   *frailty.frail;
+MPRINT(SUMMARYTABLE):   var tot_wo_cros;
+MPRINT(SUMMARYTABLE):   *tot_wo_cros;
+MPRINT(SUMMARYTABLE):   output out=continuous_tot_wo_cros mean=avg std=std;
+MPRINT(SUMMARYTABLE):   *continuous_tot_wo_cros;
+MPRINT(SUMMARYTABLE):   RUN;
+MPRINT(SUMMARYTABLE):   DATA continuous_tot_wo_cros_2(keep=Descriptive Overall);
+MPRINT(SUMMARYTABLE):   *continuous_tot_wo_cros_2;
+MPRINT(SUMMARYTABLE):   set continuous_tot_wo_cros;
+MPRINT(SUMMARYTABLE):   *continuous_tot_wo_cros;
+MPRINT(SUMMARYTABLE):   length descriptive $40.;
+MPRINT(SUMMARYTABLE):   Overall = " ";
+MPRINT(SUMMARYTABLE):   descriptive=trim(left(put(avg, 8.2)))||" ("||trim(left(put(std, 8.2)))||")";
+MPRINT(SUMMARYTABLE):   RUN;
+MPRINT(SUMMARYTABLE):   DATA added_descript;
+MPRINT(SUMMARYTABLE):   length varname display_cat $200.;
+MPRINT(SUMMARYTABLE):   *tot_wo_cros;
+MPRINT(SUMMARYTABLE):   set continuous_tot_wo_cros_2;
+MPRINT(SUMMARYTABLE):   *Total without Crossing Score_2;
+MPRINT(SUMMARYTABLE):   display_cat="Mean (SD)";
+MPRINT(SUMMARYTABLE):   varname= "Total without Crossing Score";
+MPRINT(SUMMARYTABLE):   *Total without Crossing Score;
+MPRINT(SUMMARYTABLE):   overall=" ";
+MPRINT(SUMMARYTABLE):   keep overall varname display_cat descriptive;
+MPRINT(SUMMARYTABLE):   RUN;
+MPRINT(SUMMARYTABLE):   proc append base=descriptives data=added_descript force;
+MPRINT(SUMMARYTABLE):   run;
+NOTE: PROC MEANS
+NOTE: Output dataset WORK.CONTINUOUS_TOT_WO_CROS has 1 observations and 4 variables.
+NOTE: PROC MEANS statement used.
+NOTE: DATA WORK.CONTINUOUS_TOT_WO_CROS_2
+
+
+NOTE: There were 1 observations read from the data set WORK.CONTINUOUS_TOT_WO_CROS.
+NOTE: The data set WORK.CONTINUOUS_TOT_WO_CROS_2 has 1 observations and 2 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.ADDED_DESCRIPT
+
+
+NOTE: There were 1 observations read from the data set WORK.CONTINUOUS_TOT_WO_CROS_2.
+NOTE: The data set WORK.ADDED_DESCRIPT has 1 observations and 4 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: PROC APPEND base=WORK.DESCRIPTIVES data=WORK.ADDED_DESCRIPT
+
+NOTE: Appending WORK.ADDED_DESCRIPT to WORK.DESCRIPTIVES.
+NOTE: There were 1 observations read from the data set WORK.ADDED_DESCRIPT.
+NOTE: 1 observations added.
+NOTE: The data set WORK.DESCRIPTIVES has 35 observations and 4 variables.
+443
+444
+445
+446        *total (scale by score) ;
+447
+448
+449        %summarytable(dataset=frailty.frail, vartype="continuous", varname=total, longname=MAPS Total , fmtname=)
+SYMBOLGEN:  Macro variable VARTYPE resolves to "continuous"
+SYMBOLGEN:  Macro variable VARTYPE resolves to "continuous"
+SYMBOLGEN:  Macro variable VARTYPE resolves to "continuous"
+SYMBOLGEN:  Macro variable DATASET resolves to frailty.frail
+SYMBOLGEN:  Macro variable DATASET resolves to frailty.frail
+SYMBOLGEN:  Macro variable VARNAME resolves to total
+SYMBOLGEN:  Macro variable VARNAME resolves to total
+SYMBOLGEN:  Macro variable VARNAME resolves to total
+SYMBOLGEN:  Macro variable VARNAME resolves to total
+SYMBOLGEN:  Macro variable VARNAME resolves to total
+SYMBOLGEN:  Macro variable VARNAME resolves to total
+SYMBOLGEN:  Macro variable VARNAME resolves to total
+SYMBOLGEN:  Macro variable VARNAME resolves to total
+SYMBOLGEN:  Macro variable VARNAME resolves to total
+SYMBOLGEN:  Macro variable VARNAME resolves to total
+SYMBOLGEN:  Macro variable LONGNAME resolves to MAPS Total
+SYMBOLGEN:  Macro variable LONGNAME resolves to MAPS Total
+SYMBOLGEN:  Macro variable LONGNAME resolves to MAPS Total
+MPRINT(SUMMARYTABLE):   PROC MEANS data=frailty.frail mean std noprint;
+MPRINT(SUMMARYTABLE):   *frailty.frail;
+MPRINT(SUMMARYTABLE):   var total;
+MPRINT(SUMMARYTABLE):   *total;
+MPRINT(SUMMARYTABLE):   output out=continuous_total mean=avg std=std;
+MPRINT(SUMMARYTABLE):   *continuous_total;
+MPRINT(SUMMARYTABLE):   RUN;
+MPRINT(SUMMARYTABLE):   DATA continuous_total_2(keep=Descriptive Overall);
+MPRINT(SUMMARYTABLE):   *continuous_total_2;
+MPRINT(SUMMARYTABLE):   set continuous_total;
+MPRINT(SUMMARYTABLE):   *continuous_total;
+MPRINT(SUMMARYTABLE):   length descriptive $40.;
+MPRINT(SUMMARYTABLE):   Overall = " ";
+MPRINT(SUMMARYTABLE):   descriptive=trim(left(put(avg, 8.2)))||" ("||trim(left(put(std, 8.2)))||")";
+MPRINT(SUMMARYTABLE):   RUN;
+MPRINT(SUMMARYTABLE):   DATA added_descript;
+MPRINT(SUMMARYTABLE):   length varname display_cat $200.;
+MPRINT(SUMMARYTABLE):   *total;
+MPRINT(SUMMARYTABLE):   set continuous_total_2;
+MPRINT(SUMMARYTABLE):   *MAPS Total_2;
+MPRINT(SUMMARYTABLE):   display_cat="Mean (SD)";
+MPRINT(SUMMARYTABLE):   varname= "MAPS Total";
+MPRINT(SUMMARYTABLE):   *MAPS Total;
+MPRINT(SUMMARYTABLE):   overall=" ";
+MPRINT(SUMMARYTABLE):   keep overall varname display_cat descriptive;
+MPRINT(SUMMARYTABLE):   RUN;
+MPRINT(SUMMARYTABLE):   proc append base=descriptives data=added_descript force;
+MPRINT(SUMMARYTABLE):   run;
+NOTE: PROC MEANS
+NOTE: Output dataset WORK.CONTINUOUS_TOTAL has 1 observations and 4 variables.
+NOTE: PROC MEANS statement used.
+NOTE: DATA WORK.CONTINUOUS_TOTAL_2
+
+
+NOTE: There were 1 observations read from the data set WORK.CONTINUOUS_TOTAL.
+NOTE: The data set WORK.CONTINUOUS_TOTAL_2 has 1 observations and 2 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.ADDED_DESCRIPT
+
+
+NOTE: There were 1 observations read from the data set WORK.CONTINUOUS_TOTAL_2.
+NOTE: The data set WORK.ADDED_DESCRIPT has 1 observations and 4 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: PROC APPEND base=WORK.DESCRIPTIVES data=WORK.ADDED_DESCRIPT
+
+NOTE: Appending WORK.ADDED_DESCRIPT to WORK.DESCRIPTIVES.
+NOTE: There were 1 observations read from the data set WORK.ADDED_DESCRIPT.
+NOTE: 1 observations added.
+NOTE: The data set WORK.DESCRIPTIVES has 36 observations and 4 variables.
+450
+451        /*
+452        ods trace on;
+453        ods excel file="\\fsmresfiles.fsm.northwestern.edu\fsmresfiles\PrevMed\Biostatistics\MSB\2021_2022\Thesis Projects\McCannon\Output\Table1.xlsx"
+454        style=Journal;
+455
+456        title "Table 1. Baseline Characteristics of a Cluster-Randomized Community Trial investigating the association between Individual and Center Level Predictors of Physical Activity for a Frail-prone Older Adult Population in the Chicago Area";
+457
+458        proc print data=descriptives;run;
+459
+460        title;
+461        ods excel close;
+462
+463        */
+464
+465
+466        ods trace on;
+467        ods rtf file="Table1.rtf"
+468        style=Journal;
+469
+470        title "Table 1. Baseline Characteristics of a Cluster-Randomized Community Trial investigating the association between Individual and Center Level Predictors of Physical Activity for a Frail-prone Older Adult Population in the Chicago Area";
+471
+472        proc print data=descriptives noobs;run;
+NOTE: PROC PRINT data=WORK.DESCRIPTIVES
+
+Output Added:
+-------------
+Name:       Print
+Label:      Print
+Path:       Print.Print
+-------------
+NOTE: PROC PRINT completed: 36 observations printed, 4 variables
+
+NOTE: There were 36 observations read from the data set WORK.DESCRIPTIVES.
+NOTE: PROC PRINT elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+473
+474        title;
+475        ods rtf close;
+NOTE: ODS RTF: wrote report to /tmp/work/r_c1a8d2dcae594f6db9ab123cfe70548e/Table1.rtf.
+476
+477
+478
+479
+480
+481
+482
+483
+484
+485

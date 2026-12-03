@@ -1,0 +1,7 @@
+{
+  "bundle": "t001_table3_glm_steps",
+  "source_file": "Table3_MVM_DKM.sas",
+  "source_blob_sha": "4dbd0198dfa636514a27a6c1fdb70992eddb34e2",
+  "source_commit": "f9806e8cae56be172d07bee9b02b45ad9b887076",
+  "notes": "PROC GLM of 7-day step count on gender, temp, streetscape and a_s with the ODS output post-processing; frailty.frail mocked with 60 rows in the autoexec; the UNC path of the ODS RTF file shortened to a local file name."
+}
